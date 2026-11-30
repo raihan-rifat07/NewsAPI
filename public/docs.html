@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0A0A0A" media="(prefers-color-scheme: dark)" />
+<title>Documentation — NewsAPI</title>
+<meta name="description" content="API documentation for NewsAPI v4 — search, translate, ask, stream, webhooks, video, weather." />
+<link rel="icon" type="image/png" href="/logo.png" />
+<meta property="og:image" content="/preview.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;0,900;1,400;1,700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+<style>
+:root{
+--cream:#FFFFFF;--cream-2:#F4F4F4;--cream-3:#E5E5E5;--cream-4:#DCDCDC;
+--ink:#000000;--ink-2:#171717;--ink-3:#555555;--ink-4:#888888;--muted:#A8A8A8;
+--line-1:#EFEFEF;--line-2:#E2E2E2;--line-3:#CFCFCF;--line-4:#B4B4B4;
+--live:#1FA855;--warn:#C68A1F;--ok:#1FA855;--err:#C43030;
+--radius-sm:12px;--radius-md:18px;--radius-lg:24px;--radius-xl:32px;--radius-pill:100px;
+--shadow-soft:0 2px 24px rgba(0,0,0,0.05),0 1px 4px rgba(0,0,0,0.03);
+--shadow-card:0 8px 48px rgba(0,0,0,0.08),0 2px 8px rgba(0,0,0,0.04);
+--shadow-float:0 24px 80px rgba(0,0,0,0.12),0 4px 16px rgba(0,0,0,0.06);
+--shadow-inset:inset 0 1px 1px rgba(255,255,255,0.9);
+--ease-spring:cubic-bezier(0.32,0.72,0,1);
+--ease-out:cubic-bezier(0.16,1,0.3,1);
+--font-display:"Playfair Display",Georgia,serif;
+--font-sans:"DM Sans",-apple-system,BlinkMacSystemFont,sans-serif;
+--font-mono:"DM Mono",ui-monospace,monospace;
+--header-h:64px;
+}
+[data-theme="dark"]{
+--cream:#0A0A0A;--cream-2:#101010;--cream-3:#161616;--cream-4:#1C1C1C;
+--ink:#FAFAFA;--ink-2:#D8D8D8;--ink-3:#A8A8A8;--ink-4:#7A7A7A;--muted:#525252;
+--line-1:#1A1A1A;--line-2:#262626;--line-3:#383838;--line-4:#4A4A4A;
+--shadow-soft:0 2px 24px rgba(0,0,0,0.45);
+--shadow-card:0 8px 48px rgba(0,0,0,0.55);
+--shadow-float:0 24px 80px rgba(0,0,0,0.65);
+--shadow-inset:inset 0 1px 1px rgba(255,255,255,0.04);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:100px;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{background:var(--cream-2);color:var(--ink);font-family:var(--font-sans);font-size:15px;line-height:1.6;letter-spacing:-0.011em;min-height:100vh;transition:background .3s var(--ease-out),color .3s var(--ease-out)}
+body::before{content:'';position:fixed;inset:0;z-index:9999;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");opacity:0.02;mix-blend-mode:multiply}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;padding:0;-webkit-tap-highlight-color:transparent}
+input,select{font-family:inherit;color:inherit}
+code,pre,kbd{font-family:var(--font-mono)}
+::selection{background:var(--ink);color:var(--cream)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:6px;border:3px solid var(--cream-2)}
+.bi{display:inline-flex;align-items:center;line-height:1}
+
+.progress{position:fixed;top:0;left:0;height:2px;background:var(--ink);width:0%;z-index:1000;transition:width .08s linear;pointer-events:none}
+
+.header{position:sticky;top:0;z-index:100;background:color-mix(in srgb,var(--cream-2) 82%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line-1)}
+.header-in{max-width:1680px;margin:0 auto;padding:12px 28px;display:flex;align-items:center;gap:14px;height:var(--header-h)}
+.brand{display:flex;align-items:center;gap:12px;font-family:var(--font-display);font-weight:700;letter-spacing:-0.02em;font-size:1.05rem}
+.brand-mark{width:38px;height:38px;border-radius:12px;background:var(--ink);color:var(--cream);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;transition:transform .4s var(--ease-spring)}
+.brand-mark img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.brand:hover .brand-mark{transform:rotate(-8deg) scale(1.06)}
+.crumb{display:flex;align-items:center;gap:10px;padding-left:16px;border-left:1px solid var(--line-2);font-size:0.84rem;color:var(--ink-3)}
+.crumb .sep{color:var(--muted)}
+.crumb .ver{font-family:var(--font-mono);font-size:0.7rem;padding:3px 8px;border-radius:var(--radius-pill);background:var(--cream);color:var(--ink-3);border:1px solid var(--line-2)}
+.search-trigger{flex:1;max-width:420px;margin-left:auto;display:flex;align-items:center;gap:10px;background:var(--cream);border:1px solid var(--line-2);border-radius:var(--radius-pill);padding:9px 16px;color:var(--ink-3);font-size:0.84rem;cursor:pointer;transition:all .2s var(--ease-out);text-align:left;min-width:0}
+.search-trigger:hover{border-color:var(--ink);color:var(--ink)}
+.search-trigger kbd{background:var(--cream-2);border:1px solid var(--line-2);border-radius:6px;padding:3px 7px;font-size:0.66rem;font-weight:600;color:var(--ink-3)}
+.head-actions{display:flex;align-items:center;gap:6px}
+.icon-btn{width:38px;height:38px;border-radius:var(--radius-pill);display:inline-flex;align-items:center;justify-content:center;color:var(--ink-3);border:1px solid transparent;transition:all .2s var(--ease-out)}
+.icon-btn:hover{background:var(--cream);color:var(--ink);border-color:var(--line-2)}
+.btn-pill{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:var(--radius-pill);font-size:0.8125rem;font-weight:500;color:var(--ink-2);border:1px solid var(--line-2);background:var(--cream);transition:all .2s var(--ease-out)}
+.btn-pill:hover{border-color:var(--ink);color:var(--ink);transform:translateY(-1px);box-shadow:var(--shadow-soft)}
+.btn-primary{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.btn-primary:hover{background:var(--ink-2);border-color:var(--ink-2);color:var(--cream)}
+
+.layout{max-width:1680px;margin:0 auto;padding:0 28px;display:grid;grid-template-columns:280px minmax(0,1fr);gap:0}
+.sidebar{position:sticky;top:var(--header-h);height:calc(100vh - var(--header-h));overflow-y:auto;padding:36px 24px 60px 0;border-right:1px solid var(--line-1);align-self:start}
+.sidebar::-webkit-scrollbar{width:6px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:6px}
+.sb-section{margin-bottom:30px}
+.sb-title{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--ink-4);margin-bottom:12px;padding:0 12px;font-family:var(--font-mono)}
+.sb-link{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--radius-pill);font-size:0.82rem;color:var(--ink-3);cursor:pointer;transition:all .2s var(--ease-out);width:100%;text-align:left;line-height:1.4;font-weight:500}
+.sb-link:hover{background:var(--cream);color:var(--ink-2)}
+.sb-link.active{background:var(--cream);color:var(--ink);box-shadow:var(--shadow-soft)}
+.sb-link .method{font-family:var(--font-mono);font-size:0.58rem;font-weight:700;padding:3px 7px;border-radius:6px;letter-spacing:0.02em;background:var(--cream-2);color:var(--ink-3);flex-shrink:0}
+.sb-link .method.get{color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent)}
+.sb-link .method.post{color:#3b82f6;background:color-mix(in srgb,#3b82f6 10%,transparent)}
+.sb-link .label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.content{padding:48px 0 120px 56px;min-width:0;max-width:1020px}
+
+.hero{padding-bottom:40px;border-bottom:1px solid var(--line-2);margin-bottom:48px}
+.hero-badge{display:inline-flex;align-items:center;gap:9px;padding:6px 14px;border-radius:var(--radius-pill);background:var(--cream);border:1px solid var(--line-2);font-size:0.72rem;font-weight:600;color:var(--ink-2);letter-spacing:0.04em;margin-bottom:22px;font-family:var(--font-mono);text-transform:uppercase;box-shadow:var(--shadow-soft)}
+.hero-badge .dot{width:6px;height:6px;border-radius:50%;background:var(--live);box-shadow:0 0 0 3px color-mix(in srgb,var(--live) 20%,transparent);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.hero h1{font-family:var(--font-display);font-size:2.75rem;font-weight:900;letter-spacing:-0.035em;line-height:1.1;margin-bottom:18px;color:var(--ink)}
+.hero h1 em{font-style:italic;color:var(--ink-3)}
+.hero p{color:var(--ink-3);font-size:1.05rem;max-width:680px;line-height:1.65;font-weight:300}
+.hero-meta{display:flex;gap:24px;flex-wrap:wrap;margin-top:28px;padding-top:26px;border-top:1px solid var(--line-1)}
+.hero-stat{display:flex;flex-direction:column;gap:4px}
+.hero-stat .n{font-family:var(--font-display);font-size:1.5rem;font-weight:700;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.hero-stat .l{font-size:0.66rem;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;color:var(--ink-3);font-family:var(--font-mono)}
+
+.section{margin-bottom:64px}
+.section-head{margin-bottom:24px}
+.section-head h2{font-family:var(--font-display);font-size:1.75rem;font-weight:700;letter-spacing:-0.025em;margin-bottom:8px;display:flex;align-items:center;gap:12px;color:var(--ink)}
+.section-head h2 i{font-size:1.15rem;color:var(--ink-3)}
+.section-head p{color:var(--ink-3);font-size:0.875rem;max-width:660px;line-height:1.65}
+
+.features{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.feature{background:var(--cream-2);border:1px solid var(--line-2);border-radius:var(--radius-lg);padding:0.375rem;transition:all .3s var(--ease-out)}
+.feature:hover{transform:translateY(-3px);box-shadow:var(--shadow-card)}
+.feature-inner{background:var(--cream);border-radius:calc(var(--radius-lg) - 0.375rem);box-shadow:var(--shadow-inset);padding:22px}
+.feature-icon{width:42px;height:42px;border-radius:var(--radius-md);background:var(--cream-2);color:var(--ink-2);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.feature-icon i{font-size:1.05rem}
+.feature h4{font-family:var(--font-display);font-size:1rem;font-weight:700;letter-spacing:-0.015em;margin-bottom:6px;color:var(--ink)}
+.feature p{font-size:0.78rem;color:var(--ink-3);line-height:1.6}
+
+.ep{background:var(--cream-2);border:1px solid var(--line-2);border-radius:var(--radius-xl);padding:0.375rem;margin-bottom:16px;transition:all .3s var(--ease-out);scroll-margin-top:100px}
+.ep:hover{border-color:var(--line-3);transform:translateY(-2px);box-shadow:var(--shadow-card)}
+.ep.open{border-color:var(--line-3);box-shadow:var(--shadow-card)}
+.ep-inner{background:var(--cream);border-radius:calc(var(--radius-xl) - 0.375rem);box-shadow:var(--shadow-inset);overflow:hidden}
+.ep-head{display:flex;align-items:center;gap:14px;padding:20px 24px;cursor:pointer;user-select:none;transition:background .2s var(--ease-out)}
+.ep-head:hover{background:var(--cream-2)}
+.method{font-family:var(--font-mono);font-size:0.68rem;font-weight:700;padding:5px 11px;border-radius:var(--radius-pill);letter-spacing:0.05em;flex-shrink:0}
+.method.get{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.method.post{color:#3b82f6;background:color-mix(in srgb,#3b82f6 12%,transparent)}
+.ep-path{font-family:var(--font-mono);font-size:0.875rem;font-weight:500;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.ep-desc{color:var(--ink-3);font-size:0.78rem;flex-shrink:0;display:flex;align-items:center;gap:6px}
+.ep-chevron{color:var(--ink-3);transition:transform .3s var(--ease-out);display:inline-flex}
+.ep.open .ep-chevron{transform:rotate(90deg)}
+.ep-body{display:none;padding:8px 24px 24px;border-top:1px solid var(--line-1);background:var(--cream-2)}
+.ep.open .ep-body{display:block}
+.ep-block{margin-top:20px}
+.ep-label{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--ink-3);margin-bottom:12px;display:flex;align-items:center;gap:8px;font-family:var(--font-mono)}
+.params{display:grid;gap:8px}
+.param{display:grid;grid-template-columns:180px 90px 1fr;gap:18px;align-items:center;padding:12px 16px;background:var(--cream);border:1px solid var(--line-2);border-radius:var(--radius-md);font-size:0.8rem;transition:all .2s var(--ease-out)}
+.param:hover{border-color:var(--ink);transform:translateX(2px)}
+.param .name{font-family:var(--font-mono);font-size:0.78rem;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:6px}
+.param .name .req{font-size:0.58rem;color:#ef4444;font-weight:700;letter-spacing:0.06em}
+.param .type{font-family:var(--font-mono);font-size:0.7rem;color:var(--ink-3);background:var(--cream-2);padding:3px 8px;border-radius:var(--radius-pill);text-align:center;justify-self:start;letter-spacing:0.02em}
+.param .desc{color:var(--ink-3);font-size:0.78rem;line-height:1.55}
+.code{position:relative;background:#0A0A0A;border:1px solid rgba(255,255,255,0.06);border-radius:var(--radius-md);padding:18px 20px;overflow-x:auto;font-size:0.78rem;color:#E8E8E8;line-height:1.75;margin-top:8px}
+.code code{white-space:pre;display:block}
+.code .k{color:#c084fc}
+.code .s{color:#86efac}
+.code .n{color:#fbbf24}
+.code .p{color:#93c5fd}
+.copy-btn{position:absolute;top:10px;right:10px;padding:6px 11px;border-radius:var(--radius-pill);background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.7);font-size:0.7rem;font-weight:500;display:inline-flex;align-items:center;gap:6px;transition:all .2s var(--ease-out);opacity:0}
+.code:hover .copy-btn{opacity:1}
+.copy-btn:hover{background:rgba(255,255,255,0.15);color:#fff}
+.try-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.try-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:var(--radius-pill);background:var(--ink);color:var(--cream);font-size:0.78rem;font-weight:500;transition:all .2s var(--ease-out);border:1px solid var(--ink)}
+.try-btn:hover{background:var(--ink-2);border-color:var(--ink-2);transform:translateY(-1px);box-shadow:var(--shadow-soft)}
+.try-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.try-response{margin-top:14px;background:#0A0A0A;border:1px solid rgba(255,255,255,0.06);border-radius:var(--radius-md);overflow:hidden;display:none}
+.try-response.show{display:block}
+.try-res-head{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.02);font-size:0.7rem;font-weight:600;color:rgba(255,255,255,0.6);letter-spacing:0.04em;text-transform:uppercase;font-family:var(--font-mono);gap:10px}
+.try-res-head .status{padding:3px 8px;border-radius:var(--radius-pill);background:rgba(255,255,255,0.06);font-size:0.66rem}
+.try-res-head .status.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}
+.try-res-head .status.err{color:#ef4444;background:color-mix(in srgb,#ef4444 15%,transparent)}
+.try-res-head .ms{margin-left:auto;color:rgba(255,255,255,0.4)}
+.try-res-body{padding:16px 18px;font-family:var(--font-mono);font-size:0.74rem;line-height:1.7;color:#E8E8E8;max-height:420px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.try-res-body.err{color:#ef4444}
+
+.cmdk{position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(12px);display:none;align-items:flex-start;justify-content:center;padding-top:12vh;z-index:500}
+.cmdk.open{display:flex}
+.cmdk-box{width:100%;max-width:620px;background:var(--cream-2);border:1px solid var(--line-2);border-radius:var(--radius-xl);padding:0.375rem;box-shadow:var(--shadow-float);margin:0 20px}
+.cmdk-inner{background:var(--cream);border-radius:calc(var(--radius-xl) - 0.375rem);box-shadow:var(--shadow-inset);overflow:hidden}
+.cmdk-input{display:flex;align-items:center;gap:14px;padding:18px 22px;border-bottom:1px solid var(--line-1)}
+.cmdk-input input{flex:1;background:transparent;border:none;outline:none;font-size:0.95rem;color:var(--ink);font-weight:500}
+.cmdk-input kbd{background:var(--cream-2);border:1px solid var(--line-2);border-radius:6px;padding:3px 8px;font-size:0.66rem;font-weight:600;color:var(--ink-3)}
+.cmdk-results{max-height:440px;overflow-y:auto;padding:8px}
+.cmdk-group{padding:12px 14px 6px;font-size:0.66rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--ink-4)}
+.cmdk-item{display:flex;align-items:center;gap:14px;padding:11px 14px;border-radius:var(--radius-md);font-size:0.85rem;color:var(--ink-2);cursor:pointer;transition:all .15s var(--ease-out);width:100%;text-align:left}
+.cmdk-item:hover,.cmdk-item.active{background:var(--cream-2);color:var(--ink)}
+.cmdk-item i{font-size:0.95rem;color:var(--ink-3);width:18px;text-align:center}
+.cmdk-item .meta{margin-left:auto;font-size:0.7rem;color:var(--ink-3);font-family:var(--font-mono)}
+
+.toc-mobile{display:none;position:sticky;top:var(--header-h);z-index:90;background:color-mix(in srgb,var(--cream-2) 90%,transparent);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line-1);padding:12px 18px}
+.toc-mobile select{width:100%;background:var(--cream);border:1px solid var(--line-2);border-radius:var(--radius-pill);padding:10px 16px;color:var(--ink);font-size:0.82rem;outline:none}
+.footer{margin-top:96px;padding-top:36px;border-top:1px solid var(--line-2);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;font-size:0.78rem;color:var(--ink-3)}
+.footer .links{display:flex;gap:22px;flex-wrap:wrap}
+.footer a:hover{color:var(--ink)}
+
+@media (max-width:1024px){.layout{grid-template-columns:1fr;padding:0 20px}.sidebar{display:none}.content{padding:36px 0 90px}.toc-mobile{display:block}.hero h1{font-size:2rem}}
+@media (max-width:640px){.header-in{padding:11px 18px;gap:10px}.crumb{display:none}.search-trigger{max-width:100%}.hero h1{font-size:1.6rem}.param{grid-template-columns:1fr;gap:8px;padding:14px}.ep-desc{display:none}}
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+
+<header class="header">
+  <div class="header-in">
+    <a href="/" class="brand">
+      <span class="brand-mark"><img src="/logo.png" alt="NewsAPI" onerror="this.outerHTML='<i class=\'bi bi-newspaper\'></i>'" /></span>
+      <span>NewsAPI</span>
+    </a>
+    <div class="crumb"><span>Docs</span><span class="sep">/</span><span class="ver">v3.0.0</span></div>
+    <button class="search-trigger" id="searchTrigger"><i class="bi bi-search"></i><span style="flex:1">Search documentation</span><kbd>⌘K</kbd></button>
+    <div class="head-actions">
+      <button class="icon-btn" id="themeBtn" title="Theme"><i class="bi bi-moon-stars"></i></button>
+      <a class="btn-pill" href="/"><i class="bi bi-newspaper"></i>App</a>
+      <a class="btn-pill btn-primary" href="/api" target="_blank"><i class="bi bi-lightning-charge-fill"></i>API</a>
+    </div>
+  </div>
+</header>
+
+<div class="toc-mobile">
+  <select id="mobileNav">
+    <option value="overview">Overview</option>
+    <option value="features">Features</option>
+    <option value="quickstart">Quick Start</option>
+    <option value="ep-news">GET /api/news</option>
+    <option value="ep-versions">GET /api/versions</option>
+    <option value="ep-search">GET /api/search</option>
+    <option value="ep-suggest">GET /api/search/suggest</option>
+    <option value="ep-trending">GET /api/trending</option>
+    <option value="ep-related">GET /api/news/related</option>
+    <option value="ep-timeline">GET /api/news/timeline</option>
+    <option value="ep-analysis">GET /api/news/analysis</option>
+    <option value="ep-entities">GET /api/news/entities</option>
+    <option value="ep-foryou">GET /api/news/for-you</option>
+    <option value="ep-ask">GET /api/ask</option>
+    <option value="ep-translate">GET /api/translate</option>
+    <option value="ep-stream">GET /api/stream</option>
+    <option value="ep-images">GET /api/images</option>
+    <option value="ep-webhooks">GET /api/webhooks</option>
+    <option value="ep-webhooks-post">POST /api/webhooks</option>
+    <option value="ep-mobile">GET /api/mobile/feed</option>
+    <option value="ep-bundle">GET /api/bundle/home</option>
+    <option value="ep-country">GET /api/country/bd</option>
+    <option value="ep-digest">GET /api/digest/daily</option>
+    <option value="ep-stats">GET /api/stats</option>
+    <option value="health">Health</option>
+  </select>
+</div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sb-section">
+      <div class="sb-title">Overview</div>
+      <a class="sb-link active" href="#overview"><i class="bi bi-book"></i><span class="label">Introduction</span></a>
+      <a class="sb-link" href="#features"><i class="bi bi-list-ul"></i><span class="label">Features</span></a>
+      <a class="sb-link" href="#quickstart"><i class="bi bi-rocket-takeoff"></i><span class="label">Quick start</span></a>
+    </div>
+    <div class="sb-section">
+      <div class="sb-title">News</div>
+      <a class="sb-link" href="#ep-news"><span class="method get">GET</span><span class="label">/api/news</span></a>
+      <a class="sb-link" href="#ep-versions"><span class="method get">GET</span><span class="label">/api/versions</span></a>
+      <a class="sb-link" href="#ep-related"><span class="method get">GET</span><span class="label">/api/news/related</span></a>
+      <a class="sb-link" href="#ep-timeline"><span class="method get">GET</span><span class="label">/api/news/timeline</span></a>
+      <a class="sb-link" href="#ep-analysis"><span class="method get">GET</span><span class="label">/api/news/analysis</span></a>
+      <a class="sb-link" href="#ep-entities"><span class="method get">GET</span><span class="label">/api/news/entities</span></a>
+      <a class="sb-link" href="#ep-foryou"><span class="method get">GET</span><span class="label">/api/news/for-you</span></a>
+      <a class="sb-link" href="#ep-videos"><span class="method get">GET</span><span class="label">/api/videos</span></a>
+      <a class="sb-link" href="#ep-article"><span class="method get">GET</span><span class="label">/api/article</span></a>
+      <a class="sb-link" href="#ep-weather"><span class="method get">GET</span><span class="label">/api/weather</span></a>
+      <a class="sb-link" href="#ep-breaking"><span class="method get">GET</span><span class="label">/api/breaking</span></a>
+    </div>
+    <div class="sb-section">
+      <div class="sb-title">Search</div>
+      <a class="sb-link" href="#ep-search"><span class="method get">GET</span><span class="label">/api/search</span></a>
+      <a class="sb-link" href="#ep-suggest"><span class="method get">GET</span><span class="label">/api/search/suggest</span></a>
+      <a class="sb-link" href="#ep-trending"><span class="method get">GET</span><span class="label">/api/trending</span></a>
+    </div>
+    <div class="sb-section">
+      <div class="sb-title">AI</div>
+      <a class="sb-link" href="#ep-ask"><span class="method get">GET</span><span class="label">/api/ask</span></a>
+      <a class="sb-link" href="#ep-translate"><span class="method get">GET</span><span class="label">/api/translate</span></a>
+    </div>
+    <div class="sb-section">
+      <div class="sb-title">Realtime</div>
+      <a class="sb-link" href="#ep-stream"><span class="method get">GET</span><span class="label">/api/stream</span></a>
+      <a class="sb-link" href="#ep-webhooks"><span class="method get">GET</span><span class="label">/api/webhooks</span></a>
+      <a class="sb-link" href="#ep-webhooks-post"><span class="method post">POST</span><span class="label">/api/webhooks</span></a>
+    </div>
+    <div class="sb-section">
+      <div class="sb-title">Custom</div>
+      <a class="sb-link" href="#ep-mobile"><span class="method get">GET</span><span class="label">/api/mobile/feed</span></a>
+      <a class="sb-link" href="#ep-bundle"><span class="method get">GET</span><span class="label">/api/bundle/home</span></a>
+      <a class="sb-link" href="#ep-country"><span class="method get">GET</span><span class="label">/api/country/bd</span></a>
+      <a class="sb-link" href="#ep-digest"><span class="method get">GET</span><span class="label">/api/digest/daily</span></a>
+    </div>
+    <div class="sb-section">
+      <div class="sb-title">Utilities</div>
+      <a class="sb-link" href="#ep-images"><span class="method get">GET</span><span class="label">/api/images</span></a>
+      <a class="sb-link" href="#ep-stats"><span class="method get">GET</span><span class="label">/api/stats</span></a>
+      <a class="sb-link" href="#health"><i class="bi bi-heart-pulse"></i><span class="label">Health</span></a>
+    </div>
+  </aside>
+
+  <main class="content">
+    <section class="hero" id="overview">
+      <div class="hero-badge"><span class="dot"></span>API Online · v3.0.0</div>
+      <h1>NewsAPI <em>Documentation</em></h1>
+      <p>Free, open, multi-source news aggregation. Search, translate, summarize, ask AI — from 20+ Bangla and English publishers. No API key required.</p>
+      <div class="hero-meta">
+        <div class="hero-stat"><span class="n">20+</span><span class="l">Sources</span></div>
+        <div class="hero-stat"><span class="n">7</span><span class="l">Categories</span></div>
+        <div class="hero-stat"><span class="n">2</span><span class="l">Languages</span></div>
+        <div class="hero-stat"><span class="n">120</span><span class="l">Req/min</span></div>
+        <div class="hero-stat"><span class="n">5m</span><span class="l">Cache TTL</span></div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="section-head"><h2><i class="bi bi-list-ul"></i>Features</h2><p>Everything you need to build a news product.</p></div>
+      <div class="features">
+        <div class="feature"><div class="feature-inner"><div class="feature-icon"><i class="bi bi-globe2"></i></div><h4>Multi-source</h4><p>20+ publishers, Bangla & English, real-time.</p></div></div>
+        <div class="feature"><div class="feature-inner"><div class="feature-icon"><i class="bi bi-search"></i></div><h4>Search & suggest</h4><p>Full-text with faceted filters and autocomplete.</p></div></div>
+        <div class="feature"><div class="feature-inner"><div class="feature-icon"><i class="bi bi-magic"></i></div><h4>Ask AI</h4><p>Retrieval-augmented answers from live news.</p></div></div>
+        <div class="feature"><div class="feature-inner"><div class="feature-icon"><i class="bi bi-stars"></i></div><h4>Summaries</h4><p>TextRank extractive summaries in 2 sentences.</p></div></div>
+        <div class="feature"><div class="feature-inner"><div class="feature-icon"><i class="bi bi-translate"></i></div><h4>Translation</h4><p>bn, en, hi, ar, fr, es, de, zh, ja, ru.</p></div></div>
+        <div class="feature"><div class="feature-inner"><div class="feature-icon"><i class="bi bi-lightning-charge-fill"></i></div><h4>Realtime</h4><p>Server-Sent Events + webhooks with retry.</p></div></div>
+        <div class="feature"><div class="feature-inner"><div class="feature-icon"><i class="bi bi-shield-check"></i></div><h4>Bias analysis</h4><p>Source reliability and sensationalism scoring.</p></div></div>
+        <div class="feature"><div class="feature-inner"><div class="feature-icon"><i class="bi bi-tags"></i></div><h4>Entities</h4><p>NER for people, places, organizations, topics.</p></div></div>
+      </div>
+    </section>
+
+    <section class="section" id="quickstart">
+      <div class="section-head"><h2><i class="bi bi-rocket-takeoff"></i>Quick start</h2><p>Zero setup. Just fetch.</p></div>
+      <div class="ep open">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)"><span class="method get">GET</span><span class="ep-path">/api/news?cat=top&limit=5</span><span class="ep-desc">Top stories</span><span class="ep-chevron"><i class="bi bi-chevron-right"></i></span></div>
+          <div class="ep-body">
+            <div class="code"><button class="copy-btn" data-copy><i class="bi bi-clipboard"></i>Copy</button><code>curl "http://localhost:3000/api/news?cat=top&limit=5"</code></div>
+            <div class="try-row"><button class="try-btn" data-try="/api/news?cat=top&limit=5"><i class="bi bi-play-fill"></i>Try it</button></div>
+            <div class="try-response"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2><i class="bi bi-hdd-network"></i>Endpoints</h2><p>All endpoints return JSON. Add <code style="padding:3px 8px;background:var(--cream);border:1px solid var(--line-2);border-radius:6px;font-size:0.78rem">?format=rss|xml|csv</code> for other formats.</p></div>
+
+      <div class="ep" id="ep-news">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)"><span class="method get">GET</span><span class="ep-path">/api/news</span><span class="ep-desc">Fetch articles</span><span class="ep-chevron"><i class="bi bi-chevron-right"></i></span></div>
+          <div class="ep-body">
+            <div class="ep-block"><div class="ep-label">Query parameters</div>
+              <div class="params">
+                <div class="param"><span class="name">cat</span><span class="type">string</span><span class="desc">top, bangladesh, international, sports, tech, entertainment, politics</span></div>
+                <div class="param"><span class="name">source</span><span class="type">string</span><span class="desc">Source ID — see /api/news/sources</span></div>
+                <div class="param"><span class="name">lang</span><span class="type">string</span><span class="desc">bn or en</span></div>
+                <div class="param"><span class="name">q</span><span class="type">string</span><span class="desc">Search query</span></div>
+                <div class="param"><span class="name">limit</span><span class="type">int</span><span class="desc">1–100, default 30</span></div>
+                <div class="param"><span class="name">page</span><span class="type">int</span><span class="desc">Default 1</span></div>
+                <div class="param"><span class="name">cursor</span><span class="type">string</span><span class="desc">Cursor-based pagination</span></div>
+                <div class="param"><span class="name">dedupe</span><span class="type">bool</span><span class="desc">Merge similar stories (default true)</span></div>
+                <div class="param"><span class="name">summary</span><span class="type">bool</span><span class="desc">Add 2-sentence summary</span></div>
+                <div class="param"><span class="name">translate</span><span class="type">string</span><span class="desc">Target language code</span></div>
+                <div class="param"><span class="name">format</span><span class="type">string</span><span class="desc">json, rss, xml, csv</span></div>
+              </div>
+            </div>
+            <div class="ep-block"><div class="ep-label">Try it</div>
+              <div class="try-row"><button class="try-btn" data-try="/api/news?cat=top&limit=5"><i class="bi bi-play-fill"></i>Top 5</button><button class="try-btn" data-try="/api/news?cat=sports&lang=bn&limit=3" style="background:var(--cream);color:var(--ink);border-color:var(--line-2)"><i class="bi bi-play-fill"></i>Sports (Bangla)</button></div>
+              <div class="try-response"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ep" id="ep-versions">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)"><span class="method get">GET</span><span class="ep-path">/api/versions</span><span class="ep-desc">List API versions</span><span class="ep-chevron"><i class="bi bi-chevron-right"></i></span></div>
+          <div class="ep-body"><div class="try-row"><button class="try-btn" data-try="/api/versions"><i class="bi bi-play-fill"></i>Try it</button></div><div class="try-response"></div></div>
+        </div>
+      </div>
+
+      <div class="ep" id="ep-search">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)"><span class="method get">GET</span><span class="ep-path">/api/search</span><span class="ep-desc">Full-text search</span><span class="ep-chevron"><i class="bi bi-chevron-right"></i></span></div>
+          <div class="ep-body">
+            <div class="ep-block"><div class="ep-label">Query parameters</div>
+              <div class="params">
+                <div class="param"><span class="name">q <span class="req">REQ</span></span><span class="type">string</span><span class="desc">Search query (min 2 chars)</span></div>
+                <div class="param"><span class="name">cat</span><span class="type">string</span><span class="desc">Filter by category</span></div>
+                <div class="param"><span class="name">lang</span><span class="type">string</span><span class="desc">bn or en</span></div>
+                <div class="param"><span class="name">source</span><span class="type">string</span><span class="desc">Source ID</span></div>
+                <div class="param"><span class="name">limit</span><span class="type">int</span><span class="desc">Default 30</span></div>
+                <div class="param"><span class="name">page</span><span class="type">int</span><span class="desc">Default 1</span></div>
+              </div>
+            </div>
+            <div class="try-row"><button class="try-btn" data-try="/api/search?q=cricket"><i class="bi bi-play-fill"></i>Search "cricket"</button></div>
+            <div class="try-response"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ep" id="ep-suggest">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)"><span class="method get">GET</span><span class="ep-path">/api/search/suggest</span><span class="ep-desc">Autocomplete</span><span class="ep-chevron"><i class="bi bi-chevron-right"></i></span></div>
+          <div class="ep-body"><div class="try-row"><button class="try-btn" data-try="/api/search/suggest?q=cri"><i class="bi bi-play-fill"></i>Suggest "cri"</button></div><div class="try-response"></div></div>
+        </div>
+      </div>
+
+      <div class="ep" id="ep-trending">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)"><span class="method get">GET</span><span class="ep-path">/api/trending</span><span class="ep-desc">Trending keywords</span><span class="ep-chevron"><i class="bi bi-chevron-right"></i></span></div>
+          <div class="ep-body"><div class="try-row"><button class="try-btn" data-try="/api/trending?limit=10"><i class="bi bi-play-fill"></i>Try it</button><button class="try-btn" data-try="/api/trending?limit=10&lang=bn" style="background:var(--cream);color:var(--ink);border-color:var(--line-2)"><i class="bi bi-play-fill"></i>Bangla</button></div><div class="try-response"></div></div>
+        </div>
+      </div>
+
+      <div class="ep" id="ep-related">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)"><span class="method get">GET</span><span class="ep-path">/api/news/related</span><span class="ep-desc">Related articles</span><span class="ep-chevron"><i class="bi bi-chevron-right"></i></span></div>
+          <div class="ep-body">
+            <div class="params">
+              <div class="param"><span class="name">link <span class="req">REQ</span></span><span class="type">string</span><span class="desc">Article link</span></div>
+              <div class="param"><span class="name">limit</span><span class="type">int</span><span class="desc">Default 5</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ep" id="ep-timeline">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)"><span class="method get">GET</span><span class="ep-path">/api/news/timeline</span><span class="ep-desc">Story timeline</span><span class="ep-chevron"><i class="bi bi-chevron-right"></i></span></div>
+          <div class="ep-body"><div class="params"><div class="param"><span class="name">link <span class="req">REQ</span></span><span class="type">string</span><span class="desc">Article link</span></div></div></div>
+        </div>
+      </div>
+
+      <div class="ep" id="ep-analysis">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)"><span class="method get">GET</span><span class="ep-path">/api/news/analysis</span><span class="ep-desc">Bias & trust scoring</span><span class="ep-chevron"><i class="bi bi-chevron-right"></i></span></div>
+          <div class="ep-body"><div class="try-row"><button class="try-btn" data-try="/api/news/analysis?q=bitcoin&limit=3"><i class="bi bi-play-fill"></i>Analyze "bitcoin"</button></div><div class="try-response"></div></div>
+        </div>
+      </div>
+
+      <div class="ep" id="ep-entities">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)"><span class="method get">GET</span><span class="ep-path">/api/news/entities</span><span class="ep-desc">Entity extraction</span><span class="ep-chevron"><i class="bi bi-chevron-right"></i></span></div>
+          <div class="ep-body"><div class="try-row"><button class="try-btn" data-try="/api/news/entities?q=bangladesh&limit=3"><i class="bi bi-play-fill"></i>Try it</button></div><div class="try-response"></div></div>
+        </div>
+      </div>
+
+      <div class="ep" id="ep-foryou">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)"><span class="method get">GET</span><span class="ep-path">/api/news/for-you</span><span class="ep-desc">Personalized feed</span><span class="ep-chevron"><i class="bi bi-chevron-right"></i></span></div>
+          <div class="ep-body">
+            <div class="params">
+              <div class="param"><span class="name">interest</span><span class="type">string</span><span class="desc">Comma-separated keywords</span></div>
+              <div class="param"><span class="name">sources</span><span class="type">string</span><span class="desc">Preferred source IDs</span></div>
+              <div class="param"><span class="name">categories</span><span class="type">string</span><span class="desc">Preferred categories</span></div>
+              <div class="param"><span class="name">langs</span><span class="type">string</span><span class="desc">Preferred languages</span></div>
+            </div>
+            <div class="try-row"><button class="try-btn" data-try="/api/news/for-you?interest=cricket,tech&limit=5"><i class="bi bi-play-fill"></i>Try it</button></div>
+            <div class="try-response"></div>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="ep" id="ep-videos">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)"><span class="method get">GET</span><span class="ep-path">/api/videos</span><span class="ep-desc">Video news (BBC, Al Jazeera YouTube)</span><span class="ep-chevron"><i class="bi bi-chevron-right"></i></span></div>
+          <div class="ep-body"><div class="try-row"><button class="try-btn" data-try="/api/videos?limit=5"><i class="bi bi-play-fill"></i>Try it</button><button class="try-btn" data-try="/api/video/download?url=https://www.youtube.com/watch?v=dQw4w9WgXcQ" style="background:var(--cream);color:var(--ink);border-color:var(--line-2)"><i class="bi bi-download"></i>Download (yt-dlp)</button></div><div class="try-response"></div></div>
+        </div>
+      </div>
+
+      <div class="ep" id="ep-article">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)"><span class="method get">GET</span><span class="ep-path">/api/article</span><span class="ep-desc">Full article text + embedded videos</span><span class="ep-chevron"><i class="bi bi-chevron-right"></i></span></div>
+          <div class="ep-body"><div class="params"><div class="param"><span class="name">url <span class="req">REQ</span></span><span class="type">string</span><span class="desc">Article URL (configured news source only)</span></div><div class="param"><span class="name">full</span><span class="type">bool</span><span class="desc">Include joined text blob</span></div></div><div class="try-response"></div></div>
+        </div>
+      </div>
+
+      <div class="ep" id="ep-weather">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)"><span class="method get">GET</span><span class="ep-path">/api/weather</span><span class="ep-desc">Weather (Open-Meteo, no key)</span><span class="ep-chevron"><i class="bi bi-chevron-right"></i></span></div>
+          <div class="ep-body"><div class="try-row"><button class="try-btn" data-try="/api/weather?city=Dhaka"><i class="bi bi-play-fill"></i>Dhaka</button><button class="try-btn" data-try="/api/weather/cities" style="background:var(--cream);color:var(--ink);border-color:var(--line-2)"><i class="bi bi-play-fill"></i>Cities</button></div><div class="try-response"></div></div>
+        </div>
+      </div>
+
+      <div class="ep" id="ep-breaking">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)"><span class="method get">GET</span><span class="ep-path">/api/breaking</span><span class="ep-desc">Stories from the last hour</span><span class="ep-chevron"><i class="bi bi-chevron-right"></i></span></div>
+          <div class="ep-body"><div class="try-row"><button class="try-btn" data-try="/api/breaking?minutes=60&limit=10"><i class="bi bi-play-fill"></i>Try it</button></div><div class="try-response"></div></div>
+        </div>
+      </div>
+
+      <div class="ep" id="ep-ask">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)"><span class="method get">GET</span><span class="ep-path">/api/ask</span><span class="ep-desc">Ask AI (RAG)</span><span class="ep-chevron"><i class="bi bi-chevron-right"></i></span></div>
+          <div class="ep-body">
+            <div class="params">
+              <div class="param"><span class="name">q <span class="req">REQ</span></span><span class="type">string</span><span class="desc">Question (min 3 chars)</span></div>
+              <div class="param"><span class="name">lang</span><span class="type">string</span><span class="desc">Answer language</span></div>
+              <div class="param"><span class="name">topK</span><span class="type">int</span><span class="desc">Context size, default 8</span></div>
+            </div>
+            <div class="try-row"><button class="try-btn" data-try="/api/ask?q=what+happened+in+bangladesh"><i class="bi bi-play-fill"></i>Try it</button></div>
+            <div class="try-response"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ep" id="ep-translate">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)"><span class="method get">GET</span><span class="ep-path">/api/translate</span><span class="ep-desc">Translate text</span><span class="ep-chevron"><i class="bi bi-chevron-right"></i></span></div>
+          <div class="ep-body"><div class="try-row"><button class="try-btn" data-try="/api/translate?text=hello+world&to=bn"><i class="bi bi-play-fill"></i>Try it</button></div><div class="try-response"></div></div>
+        </div>
+      </div>
+
+      <div class="ep" id="ep-stream">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)"><span class="method get">GET</span><span class="ep-path">/api/stream</span><span class="ep-desc">Server-Sent Events</span><span class="ep-chevron"><i class="bi bi-chevron-right"></i></span></div>
+          <div class="ep-body">
+            <div class="code"><button class="copy-btn" data-copy><i class="bi bi-clipboard"></i>Copy</button><code>const es = new EventSource("/api/stream");
+es.addEventListener("news", (e) => {
+  const data = JSON.parse(e.data);
+  console.log(data.count, "new stories");
+});</code></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ep" id="ep-images">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)"><span class="method get">GET</span><span class="ep-path">/api/images</span><span class="ep-desc">Image proxy & optimize</span><span class="ep-chevron"><i class="bi bi-chevron-right"></i></span></div>
+          <div class="ep-body">
+            <div class="params">
+              <div class="param"><span class="name">url <span class="req">REQ</span></span><span class="type">string</span><span class="desc">Image URL</span></div>
+              <div class="param"><span class="name">w</span><span class="type">int</span><span class="desc">Width 64–2000</span></div>
+              <div class="param"><span class="name">f</span><span class="type">string</span><span class="desc">webp, jpeg, png, avif</span></div>
+              <div class="param"><span class="name">q</span><span class="type">int</span><span class="desc">Quality 30–95</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ep" id="ep-webhooks">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)"><span class="method get">GET</span><span class="ep-path">/api/webhooks</span><span class="ep-desc">List webhooks</span><span class="ep-chevron"><i class="bi bi-chevron-right"></i></span></div>
+          <div class="ep-body"><div class="try-row"><button class="try-btn" data-try="/api/webhooks"><i class="bi bi-play-fill"></i>Try it</button><button class="try-btn" data-try="/api/webhooks/dlq" style="background:var(--cream);color:var(--ink);border-color:var(--line-2)"><i class="bi bi-play-fill"></i>DLQ</button></div><div class="try-response"></div></div>
+        </div>
+      </div>
+
+      <div class="ep" id="ep-webhooks-post">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)"><span class="method post">POST</span><span class="ep-path">/api/webhooks</span><span class="ep-desc">Register webhook</span><span class="ep-chevron"><i class="bi bi-chevron-right"></i></span></div>
+          <div class="ep-body">
+            <div class="code"><code>{
+  "url": "https://your-server.com/hook",
+  "events": ["news"],
+  "secret": "shared-secret-for-hmac"
+}</code></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ep" id="ep-mobile">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)"><span class="method get">GET</span><span class="ep-path">/api/mobile/feed</span><span class="ep-desc">Compact mobile feed</span><span class="ep-chevron"><i class="bi bi-chevron-right"></i></span></div>
+          <div class="ep-body"><div class="try-row"><button class="try-btn" data-try="/api/mobile/feed?lang=bn"><i class="bi bi-play-fill"></i>Try it</button></div><div class="try-response"></div></div>
+        </div>
+      </div>
+
+      <div class="ep" id="ep-bundle">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)"><span class="method get">GET</span><span class="ep-path">/api/bundle/home</span><span class="ep-desc">Multi-category bundle</span><span class="ep-chevron"><i class="bi bi-chevron-right"></i></span></div>
+          <div class="ep-body"><div class="try-row"><button class="try-btn" data-try="/api/bundle/home?cats=top,sports,tech"><i class="bi bi-play-fill"></i>Try it</button></div><div class="try-response"></div></div>
+        </div>
+      </div>
+
+      <div class="ep" id="ep-country">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)"><span class="method get">GET</span><span class="ep-path">/api/country/bd</span><span class="ep-desc">Country feed</span><span class="ep-chevron"><i class="bi bi-chevron-right"></i></span></div>
+          <div class="ep-body"><div class="try-row"><button class="try-btn" data-try="/api/country/bd"><i class="bi bi-play-fill"></i>Bangladesh</button><button class="try-btn" data-try="/api/country/global" style="background:var(--cream);color:var(--ink);border-color:var(--line-2)"><i class="bi bi-play-fill"></i>Global</button></div><div class="try-response"></div></div>
+        </div>
+      </div>
+
+      <div class="ep" id="ep-digest">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)"><span class="method get">GET</span><span class="ep-path">/api/digest/daily</span><span class="ep-desc">Daily digest</span><span class="ep-chevron"><i class="bi bi-chevron-right"></i></span></div>
+          <div class="ep-body"><div class="try-row"><button class="try-btn" data-try="/api/digest/daily"><i class="bi bi-play-fill"></i>Try it</button><button class="try-btn" data-try="/api/digest/daily?topic=cricket" style="background:var(--cream);color:var(--ink);border-color:var(--line-2)"><i class="bi bi-play-fill"></i>Cricket</button></div><div class="try-response"></div></div>
+        </div>
+      </div>
+
+      <div class="ep" id="ep-stats">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)"><span class="method get">GET</span><span class="ep-path">/api/stats</span><span class="ep-desc">Runtime stats</span><span class="ep-chevron"><i class="bi bi-chevron-right"></i></span></div>
+          <div class="ep-body"><div class="try-row"><button class="try-btn" data-try="/api/stats"><i class="bi bi-play-fill"></i>Try it</button></div><div class="try-response"></div></div>
+        </div>
+      </div>
+
+      <div class="ep" id="health">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)"><span class="method get">GET</span><span class="ep-path">/health/live</span><span class="ep-desc">Liveness probe</span><span class="ep-chevron"><i class="bi bi-chevron-right"></i></span></div>
+          <div class="ep-body">
+            <div class="try-row">
+              <button class="try-btn" data-try="/health/live"><i class="bi bi-play-fill"></i>/live</button>
+              <button class="try-btn" data-try="/health/ready" style="background:var(--cream);color:var(--ink);border-color:var(--line-2)"><i class="bi bi-play-fill"></i>/ready</button>
+              <button class="try-btn" data-try="/health/startup" style="background:var(--cream);color:var(--ink);border-color:var(--line-2)"><i class="bi bi-play-fill"></i>/startup</button>
+            </div>
+            <div class="try-response"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>NewsAPI v4 — Built with Node.js & Express</span>
+      <div class="links">
+        <a href="/">Home</a>
+        <a href="/api" target="_blank">API</a>
+        <a href="/health/metrics" target="_blank">Metrics</a>
+      </div>
+    </footer>
+  </main>
+</div>
+
+<div class="cmdk" id="cmdk">
+  <div class="cmdk-box">
+    <div class="cmdk-inner">
+      <div class="cmdk-input"><i class="bi bi-search"></i><input id="cmdkInput" placeholder="Search docs, endpoints, actions..." autocomplete="off" /><kbd>ESC</kbd></div>
+      <div class="cmdk-results" id="cmdkResults"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $=(id)=>document.getElementById(id);
+const $$=(sel,root=document)=>root.querySelectorAll(sel);
+
+const THEME_KEY="newsapi_docs_theme_v3";
+function applyTheme(t){document.documentElement.setAttribute("data-theme",t);const b=$("themeBtn");b.querySelector("i").className="bi "+(t==="light"?"bi-sun":"bi-moon-stars");}
+applyTheme(localStorage.getItem(THEME_KEY)||"light");
+$("themeBtn").onclick=()=>{const next=document.documentElement.getAttribute("data-theme")==="light"?"dark":"light";localStorage.setItem(THEME_KEY,next);applyTheme(next);};
+
+const progress=$("progress");
+window.addEventListener("scroll",()=>{const h=document.documentElement.scrollHeight-window.innerHeight;const p=h>0?(window.scrollY/h)*100:0;progress.style.width=p+"%";},{passive:true});
+
+function toggleEp(head){head.closest(".ep").classList.toggle("open");}
+
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+
+$$("[data-copy]").forEach(btn=>{btn.onclick=async(e)=>{e.stopPropagation();const code=btn.parentElement.querySelector("code");try{await navigator.clipboard.writeText(code.innerText||code.textContent);const o=btn.innerHTML;btn.innerHTML='<i class="bi bi-check2"></i>Copied';setTimeout(()=>btn.innerHTML=o,1500);}catch{}};});
+
+async function tryRequest(btn,path){const epBody=btn.closest(".ep-body");const resp=epBody.querySelector(".try-response");if(!resp)return;resp.classList.add("show");resp.innerHTML=`<div class="try-res-head"><span class="status">LOADING</span><span>GET ${path}</span></div><div class="try-res-body">Fetching…</div>`;btn.disabled=true;const t0=performance.now();try{const r=await fetch(path);const ms=Math.round(performance.now()-t0);const text=await r.text();let pretty=text;try{pretty=JSON.stringify(JSON.parse(text),null,2);}catch{}resp.innerHTML=`<div class="try-res-head"><span class="status ok">${r.status} OK</span><span>GET ${path}</span><span class="ms">${ms}ms</span></div><div class="try-res-body">${esc(pretty.slice(0,5000))}${pretty.length>5000?"\n\n… (truncated)":""}</div>`;}catch(e){const ms=Math.round(performance.now()-t0);resp.innerHTML=`<div class="try-res-head"><span class="status err">FAILED</span><span class="ms">${ms}ms</span></div><div class="try-res-body err">${esc(e.message)}</div>`;}finally{btn.disabled=false;}}
+$$("[data-try]").forEach(btn=>btn.onclick=()=>tryRequest(btn,btn.dataset.try));
+
+const CMD=[
+  {icon:"bi-book",label:"Introduction",action:()=>go("overview")},
+  {icon:"bi-list-ul",label:"Features",action:()=>go("features")},
+  {icon:"bi-rocket-takeoff",label:"Quick start",action:()=>go("quickstart")},
+  {icon:"bi-newspaper",label:"GET /api/news",meta:"News",action:()=>go("ep-news")},
+  {icon:"bi-search",label:"GET /api/search",meta:"Search",action:()=>go("ep-search")},
+  {icon:"bi-graph-up-arrow",label:"GET /api/trending",meta:"Trending",action:()=>go("ep-trending")},
+  {icon:"bi-magic",label:"GET /api/ask",meta:"AI",action:()=>go("ep-ask")},
+  {icon:"bi-translate",label:"GET /api/translate",meta:"Utility",action:()=>go("ep-translate")},
+  {icon:"bi-lightning-charge-fill",label:"GET /api/stream",meta:"Realtime",action:()=>go("ep-stream")},
+  {icon:"bi-link-45deg",label:"GET /api/webhooks",meta:"Webhooks",action:()=>go("ep-webhooks")},
+  {icon:"bi-phone",label:"GET /api/mobile/feed",meta:"Custom",action:()=>go("ep-mobile")},
+  {icon:"bi-collection",label:"GET /api/bundle/home",meta:"Custom",action:()=>go("ep-bundle")},
+  {icon:"bi-globe2",label:"GET /api/country/bd",meta:"Custom",action:()=>go("ep-country")},
+  {icon:"bi-journal-text",label:"GET /api/digest/daily",meta:"Custom",action:()=>go("ep-digest")},
+  {icon:"bi-activity",label:"GET /api/stats",meta:"Utility",action:()=>go("ep-stats")},
+  {icon:"bi-heart-pulse",label:"Health",action:()=>go("health")},
+  {icon:"bi-moon-stars",label:"Toggle theme",meta:"T",action:()=>$("themeBtn").click()},
+  {icon:"bi-house",label:"Open home",action:()=>location.href="/"},
+  {icon:"bi-lightning-charge-fill",label:"Open API root",action:()=>window.open("/api","_blank")}
+];
+
+function go(id){const el=document.getElementById(id);if(el){el.scrollIntoView({behavior:"smooth",block:"start"});if(el.classList.contains("ep"))el.classList.add("open");}}
+let activeIdx=0,filtered=[];
+function openCmdk(){$("cmdk").classList.add("open");$("cmdkInput").value="";$("cmdkInput").focus();renderCmdk("");}
+function closeCmdk(){$("cmdk").classList.remove("open");}
+function renderCmdk(q){const query=q.trim().toLowerCase();filtered=CMD.filter(c=>!query||c.label.toLowerCase().includes(query)||(c.meta||"").toLowerCase().includes(query));activeIdx=0;const el=$("cmdkResults");el.innerHTML="";if(!query){const h=document.createElement("div");h.className="cmdk-group";h.textContent="Navigation";el.appendChild(h);}filtered.forEach((c,i)=>{const item=document.createElement("button");item.className="cmdk-item"+(i===activeIdx?" active":"");item.innerHTML=`<i class="bi ${c.icon}"></i><span>${esc(c.label)}</span>${c.meta?`<span class="meta">${esc(c.meta)}</span>`:""}`;item.onclick=()=>{closeCmdk();setTimeout(()=>c.action(),40);};el.appendChild(item);});}
+$("searchTrigger").onclick=openCmdk;
+$("cmdk").onclick=(e)=>{if(e.target.id==="cmdk")closeCmdk();};
+$("cmdkInput").oninput=(e)=>renderCmdk(e.target.value);
+$("cmdkInput").onkeydown=(e)=>{if(e.key==="ArrowDown"){e.preventDefault();activeIdx=Math.min(activeIdx+1,filtered.length-1);renderCmdk($("cmdkInput").value);}else if(e.key==="ArrowUp"){e.preventDefault();activeIdx=Math.max(activeIdx-1,0);renderCmdk($("cmdkInput").value);}else if(e.key==="Enter"){const t=filtered[activeIdx];if(t){closeCmdk();setTimeout(()=>t.action(),40);}}};
+
+$("mobileNav").onchange=(e)=>go(e.target.value);
+
+let gPressed=false,gTimer=null;
+document.addEventListener("keydown",(e)=>{const inInput=e.target.tagName==="INPUT"||e.target.tagName==="SELECT"||e.target.tagName==="TEXTAREA";const cmd=e.metaKey||e.ctrlKey;if(cmd&&e.key.toLowerCase()==="k"){e.preventDefault();$("cmdk").classList.contains("open")?closeCmdk():openCmdk();return;}if(e.key==="Escape"){closeCmdk();return;}if(inInput)return;if(e.key==="/"){e.preventDefault();openCmdk();return;}if(e.key==="t"||e.key==="T"){$("themeBtn").click();return;}if(e.key==="g"||e.key==="G"){gPressed=true;clearTimeout(gTimer);gTimer=setTimeout(()=>gPressed=false,800);return;}if(gPressed){gPressed=false;if(e.key==="h"||e.key==="H")go("overview");else if(e.key==="n"||e.key==="N")go("ep-news");else if(e.key==="s"||e.key==="S")go("ep-search");else if(e.key==="a"||e.key==="A")go("ep-ask");}});
+
+const links=$$(".sb-link");
+const sections=$$("section[id], .ep[id]");
+const obs=new IntersectionObserver((entries)=>{entries.forEach(entry=>{if(entry.isIntersecting){const id=entry.target.id;links.forEach(l=>l.classList.toggle("active",l.getAttribute("href")==="#"+id));const sel=$("mobileNav");if(sel)sel.value=id;}});},{rootMargin:"-25% 0px -65% 0px",threshold:0});
+sections.forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>
