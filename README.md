@@ -1,248 +1,125 @@
 <div align="center">
 
-<img src="./public/preview.png" alt="NewsAPI — Multi-source news aggregation" width="100%" />
-
-<br />
-<br />
+![NewsAPI banner](docs/banner.png)
 
 # NewsAPI
 
-**Every headline. One feed.**
+**Every headline, one feed.**
 
-A production-grade, multi-source news aggregation API delivering real-time Bangla and English news from 25 premium publishers. Built for developers who need clean data, fast.
+A multi-source news aggregation API serving real-time Bangla and English news from 25 publishers — deduplicated, categorized, searchable, and summarized, with no external API key and no paid service.
 
 <br />
 
-[![Live](https://img.shields.io/badge/status-live-22c55e?style=flat-square)](https://raihan07-newsapi.vercel.app)
-[![Release](https://img.shields.io/github/v/release/raihan-rifat07/NewsAPI?style=flat-square&color=fafafa&label=release)](https://github.com/raihan-rifat07/NewsAPI/releases)
-[![License](https://img.shields.io/github/license/raihan-rifat07/NewsAPI?style=flat-square&color=fafafa)](./LICENSE)
+[![Version](https://img.shields.io/badge/version-4.0.0-0a0a0a?style=flat-square)](https://github.com/raihan-rifat07/NewsAPI/releases/tag/v4.0.0)
 [![Node](https://img.shields.io/badge/node-%3E%3D20-3c873a?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org)
-[![Express](https://img.shields.io/badge/express-4.x-fafafa?style=flat-square&logo=express&logoColor=000)](https://expressjs.com)
+[![Express](https://img.shields.io/badge/express-4.x-0a0a0a?style=flat-square&logo=express&logoColor=white)](https://expressjs.com)
+[![Socket.IO](https://img.shields.io/badge/socket.io-4.x-0a0a0a?style=flat-square&logo=socket.io&logoColor=white)](https://socket.io)
 [![Docker](https://img.shields.io/badge/docker-ready-2496ed?style=flat-square&logo=docker&logoColor=white)](./Dockerfile)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-fafafa?style=flat-square)](./CONTRIBUTING.md)
-[![Stars](https://img.shields.io/github/stars/raihan-rifat07/NewsAPI?style=flat-square&color=fafafa)](https://github.com/raihan-rifat07/NewsAPI/stargazers)
+[![Tests](https://img.shields.io/badge/tests-16_passing-22c55e?style=flat-square)](./tests/api.test.js)
+[![License](https://img.shields.io/badge/license-MIT-0a0a0a?style=flat-square)](./package.json)
 
-<br />
-
-[Live Demo](https://raihan07-newsapi.vercel.app) · [Documentation](https://raihan07-newsapi.vercel.app/docs) · [API Root](https://raihan07-newsapi.vercel.app/api) · [Report Bug](https://github.com/raihan-rifat07/NewsAPI/issues) · [Request Feature](https://github.com/raihan-rifat07/NewsAPI/issues)
+[API reference](#api-reference) · [Self-host](#quick-start) · [Sources](#sources) · [Report a bug](https://github.com/raihan-rifat07/NewsAPI/issues)
 
 </div>
 
+> **Live demo:** none linked. The deployment URLs named in earlier docs (`raihan07-newsapi.vercel.app`, `newsapi.onrender.com`) both returned 404 on 2026-12-01, including `/` and `/api`, so no live demo is claimed here. Deploy it yourself with [Quick start](#quick-start) and the button can come back once a URL answers 200.
+
 ---
 
-## Table of Contents
+## Table of contents
 
-| Section | Description |
+| Section | What it covers |
 |:---|:---|
 | [Overview](#overview) | What NewsAPI is and the principles behind it |
-| [Highlights](#highlights) | Feature summary across four layers |
+| [Features](#features) | Data, intelligence, realtime, and operations layers |
+| [Quick start](#quick-start) | Run it locally or in Docker |
+| [API reference](#api-reference) | All 45 endpoints, parameters, examples, errors |
+| [Sources](#sources) | The 25 publishers, by language and region |
 | [Architecture](#architecture) | Request lifecycle and data pipeline |
-| [Quick Start](#quick-start) | Get running in under 60 seconds |
-| [API Reference](#api-reference) | Every endpoint, every parameter |
-| [Sources](#sources) | All 20+ publishers |
-| [Configuration](#configuration) | Environment variables |
-| [Deployment](#deployment) | Vercel, Railway, Render, Docker |
-| [Project Structure](#project-structure) | Complete file layout |
-| [Performance](#performance) | Benchmarks and cache behavior |
+| [Configuration](#configuration) | Every environment variable |
+| [Deployment](#deployment) | Vercel, Render, Docker |
+| [Project structure](#project-structure) | File layout |
+| [Technical internals](#technical-internals) | How the pieces work under the hood |
+| [Limits and honest notes](#limits-and-honest-notes) | What breaks, what is partial, what to watch |
+| [Changelog](#changelog) | Version history |
 | [Roadmap](#roadmap) | What is shipped, what is next |
 | [Contributing](#contributing) | How to help |
 | [License](#license) | MIT |
-| [Contact](#contact) | Where to reach the maintainer |
 
 ---
 
 ## Overview
 
-NewsAPI normalizes 25 heterogeneous RSS feeds into a single, consistent, well-typed JSON schema. It handles deduplication, categorization, translation, summarization, entity extraction, bias scoring, and full-text search out of the box — with zero external API keys and zero paid services.
-
-The service is built around three principles:
+NewsAPI normalizes 25 heterogeneous RSS feeds into one consistent JSON schema. It handles deduplication, categorization, translation, summarization, entity extraction, bias scoring, and full-text search out of the box — with zero external API keys and zero paid services. Redis is optional; every feature works in memory.
 
 | Principle | Meaning |
 |:---|:---|
-| **Zero friction** | Clone, install, run. Nothing else. |
-| **Graceful degradation** | Redis is optional. Every feature works in-memory. |
-| **Production-first** | Tracing, structured logs, metrics, health probes included. |
-
-```mermaid
-graph LR
-    A[20+ RSS Feeds] --> B[Fetcher with Retry]
-    B --> C[Parser + Cleaner]
-    C --> D[Dedupe - Jaccard]
-    D --> E[Enrichment Layer]
-    E --> F[Search Index]
-    E --> G[Vector Store]
-    E --> H[Timeline Clusters]
-    E --> I[SSE Broadcast]
-    E --> J[Webhook Dispatch]
-    F --> K[API Response]
-    G --> K
-```
+| Zero friction | Clone, install, run. Nothing else. |
+| Graceful degradation | Redis is optional. Every feature works in-memory. |
+| Production-first | Tracing, structured logs, metrics, health probes included. |
 
 ---
 
-## Highlights
+## Features
 
-<table>
-<tr>
-<td width="50%" valign="top">
+### Data layer
 
-Data Layer
+| Feature | Detail |
+|:---|:---|
+| 25 publishers | Prothom Alo, The Daily Star, BBC Bengali, Al Jazeera, BBC News, The Guardian, CNN, NDTV, Times of India, The Hindu, DW News, ESPNcricinfo, TechCrunch — see [Sources](#sources) |
+| Bilingual | Bangla and English, first class |
+| Smart deduplication | Jaccard similarity clustering merges the same story across publishers |
+| Auto categorization | Keyword-weighted classification into 7 categories |
+| Multi-format output | JSON, RSS, XML, CSV via `?format=` |
+| Full article text | `GET /api/article` extracts title, paragraphs, author, date, hero image, embedded videos |
+| Video news | `GET /api/videos` from BBC News and Al Jazeera English YouTube channels; extract and download helpers |
+| Weather | `GET /api/weather` via Open-Meteo, no key, 30-minute cache, 13 preset cities |
+| Breaking news | `GET /api/breaking` for stories published in the last hour |
 
-· 25 publishers — Prothom Alo, The Daily Star, BBC Bengali, Al Jazeera, BBC News, The Guardian, CNN, NDTV, Times of India, The Hindu, DW News, ESPNcricinfo, TechCrunch
-· Bilingual — Bangla and English, first class
-· Smart deduplication — Jaccard similarity clustering
-· Auto categorization — keyword-weighted classification
-· Multi-format output — JSON, RSS, XML, CSV
+### Intelligence layer
 
-</td>
-<td width="50%" valign="top">
+| Feature | Detail |
+|:---|:---|
+| Full-text search | Inverted index with fuzzy prefix matching, plus autocomplete |
+| Ask AI (RAG) | Retrieval-augmented answers with citations |
+| TextRank summaries | Extractive two-sentence summaries via `?summary=true` |
+| Entity extraction | People, places, organizations, topics |
+| Bias analysis | Source reliability and sensationalism scoring |
+| Timeline | Story timeline across sources for a single developing story |
+| Related articles | Vector similarity (256-dim hash embeddings, cosine) |
+| Personalized feed | `GET /api/news/for-you` ranks by reading profile |
+| Translation | `GET /api/translate` across 10 languages; `?translate=bn` on v2 news |
 
-Intelligence Layer
+### Realtime layer
 
-· Full-text search — inverted index with fuzzy prefix matching
-· Ask AI (RAG) — retrieval-augmented answers with citations
-· TextRank summaries — extractive, two-sentence
-· Entity extraction — people, places, organizations, topics
-· Bias analysis — source reliability and sensationalism scoring
+| Feature | Detail |
+|:---|:---|
+| Server-Sent Events | `GET /api/stream` live feed, with a client-count status endpoint |
+| Webhooks | HMAC-signed delivery, exponential backoff, dead-letter queue |
+| Socket.IO | Bidirectional channel; the web UI live pill listens for `news` events |
+| Background refresh | Cron-driven feed refresh every 5 minutes |
+| In-memory queue | Retry with backoff, no external broker |
 
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
+### Operations layer
 
-Realtime Layer
-
-· Server-Sent Events — /api/stream for live updates
-· Webhooks — HMAC signed, exponential backoff, dead-letter queue
-· Socket.IO — bidirectional channel available
-· Background refresh — cron-driven every 5 minutes
-· In-memory queue — retry with backoff, no external broker
-
-</td>
-<td width="50%" valign="top">
-
-Operations Layer
-
-· Structured logging — Pino with redaction and request IDs
-· Prometheus metrics — /health/metrics
-· Health probes — /health/live, /health/ready, /health/startup
-· DDoS shield — per-IP rate limiting with auto-ban
-· Graceful shutdown — SIGTERM and SIGINT handlers
-
-</td>
-</tr>
-</table>
-
----
-
-## What's new in v4.0.0
-
-Reverse-engineered 2026-11-30 against the live sources. Every claim below was verified with real requests, not from the old README.
-
-**Sources — 17 → 25 (all verified live)**
-- Added: Al Jazeera (`aljazeera.com/rss`), BBC News, BBC World, NDTV, Times of India, The Hindu, The Guardian, CNN, DW News — all returned 200 + real RSS.
-- Fixed: Dhaka Tribune feed was `/feed` (404) — the working URL is `/feed/` (trailing slash, 200).
-- Replaced: Cricbuzz feed is 404 — replaced with ESPNcricinfo RSS (200, 90 KB).
-- Removed: VOA Bangla — its API returns `Invalid url` on every path tried; BBC Bengali already covers Bangla international news.
-- Still listed but Cloudflare-blocked (403) from datacenter IPs: Jugantor, Kaler Kantho, Samakal, Bangladesh Pratidin, Dhaka Post, Anandabazar, TechCrunch. They work from a normal browser / Render — the app keeps them and degrades gracefully (other sources still serve).
-
-**Endpoints that were documented but never existed — now implemented**
-- `GET /api/news/related`, `/api/news/timeline`, `/api/news/analysis`, `/api/news/entities`, `/api/news/for-you` (the UI called `/news/related` and got 404).
-- `GET /api/v2/news?autoCat=true` and `?translate=bn` — documented params that were ignored; the UI's translate selector now actually translates.
-- `GET /api/news` v1 `total` was the page size; now the real total, with `hasMore`.
-
-**New: video news + downloads**
-- `GET /api/videos` — latest videos from BBC News + Al Jazeera English YouTube channels (public RSS, no key; only channel IDs verified live are listed).
-- `GET /api/video/extract?url=` — videos embedded in an article page (og:video, `<video>`, YouTube/Vimeo embeds; watch pages return the video itself).
-- `GET /api/video/download?url=` — direct `.mp4/.webm` links are proxied (Range supported; verified: 1,128,375 B valid MP4). YouTube/Vimeo go through yt-dlp (`-g` resolve first, then stream the direct URL) — a failure returns 502 with yt-dlp's real error, never an empty 200. Dockerfile installs yt-dlp + ffmpeg. Known limit: from this VM's shared egress IP YouTube answers yt-dlp with "Sign in to confirm you're not a bot" — on Render it resolves normally.
-- UI: Videos tab (30 cards in test), Watch + Download buttons, reader "Video" button.
-
-**New: full article + weather + breaking**
-- `GET /api/article?url=` — full text (title, paragraphs, author, date, hero image, embedded videos). Host allowlist = configured news sources + YouTube/Vimeo only, so it can't be used as an open proxy.
-- `GET /api/weather?city=Dhaka` / `?lat=&lon=` / `/api/weather/cities` — Open-Meteo, no key, 30-min cache, 13 preset cities. If Open-Meteo rate-limits the shared egress IP it returns 502 with a clear message (seen once in this VM; worked on retest: 25.8°C, Clear sky).
-- `GET /api/breaking?minutes=60` — stories published in the last hour.
-- `GET /api/country/uk|us` — country feeds now cover the new sources too.
-
-**Bugs fixed**
-- Socket.IO live pill never worked: no Socket.IO server was ever attached in `server.js`, and the UI had a dead `let io=null` that shadowed socket.io's global `io` (so `connectLive()` always threw "io is not a function"). Both fixed — pill lights up, verified 3/3 runs, 0 page errors.
-- Search returned 0 hits on a fresh boot until the first 5-min cron refresh populated the index — now falls back to a live fetch when the index is empty.
-- `npm test` could never run: CI runs it, but there was no `test` script and no jest/supertest in devDependencies. Added both; 16/16 tests pass.
-- API root `creator` said `raihan-rifat007` while v2 + the test expect `raihan07` — unified to `raihan07`.
-- `render.yaml` added (Render Blueprint) — a manually created service ignores it, use the dashboard Start Command `node server.js` in that case.
+| Feature | Detail |
+|:---|:---|
+| Structured logging | Pino with redaction and per-request IDs |
+| Prometheus metrics | `GET /health/metrics` |
+| Health probes | `/health/live`, `/health/ready`, `/health/startup`, `/health/queues` |
+| DDoS shield | Per-IP rate limiting with auto-ban |
+| Rate limiting | 120 requests per minute per IP on `/api` (see `RATE_LIMIT`) |
+| Graceful shutdown | SIGTERM and SIGINT handlers |
+| API versioning | v1 stable, v2 richer metadata with cursor pagination |
 
 ---
 
-## Architecture
+## Quick start
 
-Request Lifecycle
+<details>
+<summary><b>Local install</b></summary>
 
-```mermaid
-flowchart TB
-    Client([Client Request]) --> RID[Request ID<br/>assign uuid]
-    RID --> VER[API Version<br/>resolve from URL or header]
-    VER --> DDOS[DDoS Shield<br/>per-IP RPS check]
-    DDOS --> RL[Rate Limit<br/>tier-based quota]
-    RL --> CN[Content Negotiation<br/>json / rss / xml / csv]
-    CN --> ROUTE[Route Handler<br/>business logic]
-    ROUTE --> ETAG[ETag<br/>conditional response]
-    ETAG --> CC[Cache-Control<br/>public, max-age, swr]
-    CC --> Response([Response])
-```
-
-Data Pipeline
-
-```mermaid
-flowchart TB
-    CRON[Cron - every 5 min] --> FETCH[Parallel Fetch<br/>20 sources]
-    FETCH --> PARSE[Parse RSS / Atom<br/>Clean HTML<br/>Extract images]
-    PARSE --> DEDUPE[Dedupe by title<br/>Merge duplicates]
-    DEDUPE --> ENRICH[Enrichment Layer]
-
-    ENRICH --> SI[Search Index<br/>inverted]
-    ENRICH --> VS[Vector Store<br/>256-dim]
-    ENRICH --> TC[Timeline<br/>Clusters]
-
-    SI --> BROADCAST[Broadcast + Dispatch]
-    VS --> BROADCAST
-    TC --> BROADCAST
-
-    BROADCAST --> SSE[SSE EventSource]
-    BROADCAST --> WH[Webhook Delivery]
-    BROADCAST --> SIO[Socket.IO Emit]
-```
-
-Layered Structure
-
-```
-┌─────────────────────────────────────────────────────────┐
-│                     Client Layer                        │
-│         Browser · Mobile · Bot · CLI · SDK              │
-└──────────────────────────┬──────────────────────────────┘
-                           │
-┌──────────────────────────▼──────────────────────────────┐
-│                    Middleware Stack                     │
-│  Request ID · API Version · DDoS · Rate Limit · ETag    │
-│  Content Negotiation · Cache Control · Error Handler    │
-└──────────────────────────┬──────────────────────────────┘
-                           │
-┌──────────────────────────▼──────────────────────────────┐
-│                     Service Layer                       │
-│  Search · RAG · Entity · Bias · Timeline · Related      │
-│  Personalize · Queue · SSE · Webhook · Image Proxy      │
-└──────────────────────────┬──────────────────────────────┘
-                           │
-┌──────────────────────────▼──────────────────────────────┐
-│                    Data Layer                           │
-│  Scraper · Dedupe · Summarize · Categorize · Translate  │
-│  Cache (Redis + LRU) · Metrics · Logger · Telemetry     │
-└─────────────────────────────────────────────────────────┘
-```
-
----
-
-## Quick Start
-
-Local
+<br />
 
 ```bash
 git clone https://github.com/raihan-rifat07/NewsAPI.git
@@ -252,183 +129,181 @@ cp .env.example .env
 npm start
 ```
 
-Server runs at http://localhost:3000. (v4.0.0)
-
-Docker
+Server runs at `http://localhost:3000`.
 
 ```bash
-docker compose up --build
+npm run dev    # nodemon with hot reload
+npm test       # jest + supertest, 16 tests
 ```
 
-Brings up NewsAPI plus Redis in one command.
+</details>
 
-One-liner
+<details>
+<summary><b>Docker</b></summary>
+
+<br />
 
 ```bash
-git clone https://github.com/raihan-rifat07/NewsAPI.git && cd NewsAPI && npm install && npm start
+docker build -t newsapi .
+docker run -p 3000:3000 --env-file .env newsapi
 ```
+
+The image is `node:20-alpine` with `ffmpeg` and `yt-dlp` installed, which is what enables real YouTube/Vimeo downloads on `GET /api/video/download`. There is no `docker-compose.yml` in this repo.
+
+</details>
 
 ---
 
-## API Reference
+## API reference
 
-Base URL — https://raihan07-newsapi.vercel.app/api
-Rate limit — 120 requests per minute per IP
-Cache TTL — 5 minutes
-Default version — v1
-Auth — none required
+Base URL is your own deployment, for example `http://localhost:3000/api`. No auth is required. Default version is v1. Rate limit is 120 requests per minute per IP. Cache TTL is 5 minutes.
 
-<br />
+### News
 
-<details open>
-<summary><b>News</b> — fetch, filter, and analyze articles</summary>
+| Method | Endpoint | Description |
+|:---|:---|:---|
+| GET | `/api/news` | Fetch articles, defaults to v1 |
+| GET | `/api/v1/news` | Version 1, stable |
+| GET | `/api/v2/news` | Version 2, richer metadata, cursor pagination |
+| GET | `/api/versions` | List available API versions |
+| GET | `/api/news/sources` | All sources with metadata |
+| GET | `/api/news/related` | Related articles by vector similarity |
+| GET | `/api/news/timeline` | Story timeline across sources |
+| GET | `/api/news/analysis` | Bias, reliability, sensationalism |
+| GET | `/api/news/entities` | Entity extraction (people, places, orgs) |
+| GET | `/api/news/for-you` | Personalized feed ranking |
+| GET | `/api` | API root: version, endpoint map, sources, categories, cache and realtime stats |
 
-<br />
+### Search and trending
 
-Method Endpoint Description
-GET /api/news Fetch articles — defaults to v1
-GET /api/v1/news Version 1 — stable
-GET /api/v2/news Version 2 — richer metadata, cursor pagination
-GET /api/versions List available API versions
-GET /api/news/sources All sources with metadata
-GET /api/news/related Related articles by vector similarity
-GET /api/news/timeline Story timeline across sources
-GET /api/news/analysis Bias, reliability, sensationalism
-GET /api/news/entities Entity extraction (people, places, orgs)
-GET /api/news/for-you Personalized feed ranking
+| Method | Endpoint | Description |
+|:---|:---|:---|
+| GET | `/api/search` | Full-text search with facets |
+| GET | `/api/search/suggest` | Autocomplete suggestions |
+| GET | `/api/search/stats` | Search index statistics |
+| GET | `/api/trending` | Trending keywords from recent articles |
 
-</details>
+### Intelligence
 
-<details>
-<summary><b>Search</b> — full-text, autocomplete, trending</summary>
+| Method | Endpoint | Description |
+|:---|:---|:---|
+| GET | `/api/ask` | Retrieval-augmented question answering |
+| POST | `/api/ask` | Same, JSON body |
+| GET | `/api/translate` | Translate text across 10 languages |
 
-<br />
+### Realtime
 
-Method Endpoint Description
-GET /api/search Full-text search with facets
-GET /api/search/suggest Autocomplete suggestions
-GET /api/trending Trending keywords from recent articles
+| Method | Endpoint | Description |
+|:---|:---|:---|
+| GET | `/api/stream` | Server-Sent Events live feed |
+| GET | `/api/stream/status` | Connected client count |
+| GET | `/api/webhooks` | List registered webhooks |
+| POST | `/api/webhooks` | Register a webhook |
+| GET | `/api/webhooks/:id` | One webhook |
+| DELETE | `/api/webhooks/:id` | Remove a webhook |
+| GET | `/api/webhooks/dlq` | Dead-letter queue |
+| DELETE | `/api/webhooks/dlq` | Clear the dead-letter queue |
 
-</details>
+### Video, article, weather, breaking
 
-<details>
-<summary><b>Intelligence</b> — AI-powered features</summary>
+| Method | Endpoint | Description |
+|:---|:---|:---|
+| GET | `/api/videos` | Latest videos from BBC News and Al Jazeera English YouTube channels |
+| GET | `/api/videos/:channel` | Videos for one channel |
+| GET | `/api/video/extract` | Videos embedded in an article page |
+| GET | `/api/video/download` | Direct `.mp4`/`.webm` links proxied (Range supported); YouTube/Vimeo via yt-dlp |
+| GET | `/api/article` | Full article text for a source URL |
+| GET | `/api/weather` | Current weather by city or lat/lon (Open-Meteo) |
+| GET | `/api/weather/cities` | The 13 preset cities |
+| GET | `/api/breaking` | Stories published in the last hour |
 
-<br />
+### Custom feeds
 
-Method Endpoint Description
-GET /api/ask Retrieval-augmented question answering
-POST /api/ask Same, JSON body
-GET /api/translate Translate text across 10 languages
+| Method | Endpoint | Description |
+|:---|:---|:---|
+| GET | `/api/mobile/feed` | Compact mobile-optimized feed |
+| GET | `/api/bundle/home` | Multi-category bundle in one call |
+| GET | `/api/country/:code` | Country-filtered feed (`bd`, `uk`, `us`, …) |
+| GET | `/api/digest/daily` | Daily digest of top stories |
 
-</details>
+### Utilities and health
 
-<details>
-<summary><b>Realtime</b> — live updates and webhooks</summary>
+| Method | Endpoint | Description |
+|:---|:---|:---|
+| GET | `/api/images` | Image proxy with WebP/AVIF optimization |
+| GET | `/api/stats` | Runtime statistics |
+| GET | `/health/live` | Liveness probe |
+| GET | `/health/ready` | Readiness probe |
+| GET | `/health/startup` | Startup information |
+| GET | `/health/metrics` | Prometheus metrics |
+| GET | `/health/queues` | Queue status |
 
-<br />
+That is 40 endpoints under `/api` and 5 under `/health`.
 
-Method Endpoint Description
-GET /api/stream Server-Sent Events live feed
-GET /api/stream/status Connected client count
-GET /api/webhooks List registered webhooks
-GET /api/webhooks/dlq Dead-letter queue
-POST /api/webhooks Register a webhook
-DELETE /api/webhooks/:id Remove a webhook
+### Query parameters — `/api/news`
 
-</details>
+| Parameter | Type | Default | Description |
+|:---|:---|:---|:---|
+| `cat` | string | `top` | `top`, `bangladesh`, `international`, `sports`, `tech`, `entertainment`, `politics` |
+| `source` | string | — | Source id, see `/api/news/sources` |
+| `lang` | string | — | `bn` or `en` |
+| `q` | string | — | Keyword search |
+| `limit` | int | 30 | Range 1 to 100 |
+| `page` | int | 1 | Page number |
+| `cursor` | string | — | Cursor-based pagination (v2) |
+| `dedupe` | bool | true | Merge similar stories |
+| `summary` | bool | false | Add a two-sentence summary |
+| `autoCat` | bool | false | Auto-detect category |
+| `translate` | string | — | Target language code (v2) |
+| `format` | string | `json` | `json`, `rss`, `xml`, `csv` |
 
-<details>
-<summary><b>Custom</b> — opinionated endpoints for common patterns</summary>
-
-<br />
-
-Method Endpoint Description
-GET /api/mobile/feed Compact mobile-optimized feed
-GET /api/bundle/home Multi-category bundle in one call
-GET /api/country/:code Country-filtered feed
-GET /api/digest/daily Daily digest of top stories
-
-</details>
-
-<details>
-<summary><b>Utilities</b> — proxy, stats, health</summary>
-
-<br />
-
-Method Endpoint Description
-GET /api/images Image proxy with WebP/AVIF optimization
-GET /api/stats Runtime statistics
-GET /health/live Liveness probe
-GET /health/ready Readiness probe
-GET /health/startup Startup information
-GET /health/metrics Prometheus metrics
-
-</details>
-
-<br />
-
-Query Parameters — /api/news
-
-Parameter Type Default Description
-cat string top top, bangladesh, international, sports, tech, entertainment, politics
-source string — Source identifier — see /api/news/sources
-lang string — bn or en
-q string — Keyword search
-limit int 30 Range 1 to 100
-page int 1 Page number
-cursor string — Cursor-based pagination
-dedupe bool true Merge similar stories
-summary bool false Add two-sentence summary
-autoCat bool false Auto-detect category
-translate string — Target language code
-format string json json, rss, xml, csv
-
-<br />
-
-Example Requests
+### Example requests
 
 ```bash
 # Top stories
-curl "https://raihan07-newsapi.vercel.app/api/news?limit=10"
+curl "http://localhost:3000/api/news?limit=10"
 
 # Sports in Bangla, summarized
-curl "https://raihan07-newsapi.vercel.app/api/news?cat=sports&lang=bn&summary=true"
+curl "http://localhost:3000/api/news?cat=sports&lang=bn&summary=true"
 
 # Full-text search
-curl "https://raihan07-newsapi.vercel.app/api/search?q=cricket"
+curl "http://localhost:3000/api/search?q=cricket"
 
 # Autocomplete
-curl "https://raihan07-newsapi.vercel.app/api/search/suggest?q=cri"
+curl "http://localhost:3000/api/search/suggest?q=cri"
 
 # Trending
-curl "https://raihan07-newsapi.vercel.app/api/trending?lang=bn"
+curl "http://localhost:3000/api/trending?lang=bn"
 
 # Ask AI
-curl "https://raihan07-newsapi.vercel.app/api/ask?q=what+happened+in+bangladesh+economy"
+curl "http://localhost:3000/api/ask?q=what+happened+in+bangladesh+economy"
 
 # Daily digest
-curl "https://raihan07-newsapi.vercel.app/api/digest/daily?topic=cricket"
+curl "http://localhost:3000/api/digest/daily?topic=cricket"
 
 # Country feed
-curl "https://raihan07-newsapi.vercel.app/api/country/bd"
+curl "http://localhost:3000/api/country/bd"
 
 # Compact mobile feed
-curl "https://raihan07-newsapi.vercel.app/api/mobile/feed?lang=bn"
+curl "http://localhost:3000/api/mobile/feed?lang=bn"
 
 # Multi-category bundle
-curl "https://raihan07-newsapi.vercel.app/api/bundle/home?cats=top,sports,tech"
+curl "http://localhost:3000/api/bundle/home?cats=top,sports,tech"
 
 # RSS format
-curl "https://raihan07-newsapi.vercel.app/api/news?cat=top&format=rss"
+curl "http://localhost:3000/api/news?cat=top&format=rss"
 
 # Image proxy (WebP)
-curl "https://raihan07-newsapi.vercel.app/api/images?url=<url>&w=800&f=webp&q=82"
+curl "http://localhost:3000/api/images?url=<url>&w=800&f=webp&q=82"
+
+# Weather
+curl "http://localhost:3000/api/weather?city=Dhaka"
+
+# Breaking
+curl "http://localhost:3000/api/breaking?minutes=60"
 ```
 
-<br />
-
-Response Schema
+### Response schema
 
 ```json
 {
@@ -469,9 +344,7 @@ Response Schema
 }
 ```
 
-<br />
-
-Error Envelope
+### Error format
 
 ```json
 {
@@ -480,371 +353,277 @@ Error Envelope
     "code": "VALIDATION_FAILED",
     "message": "Query must be at least 2 characters",
     "requestId": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
-    "docs": "https://raihan07-newsapi.vercel.app/docs#errors"
+    "docs": "http://localhost:3000/docs#errors"
   }
 }
 ```
 
-Code HTTP Meaning
-BAD_REQUEST 400 Malformed request
-UNAUTHORIZED 401 Missing credentials
-FORBIDDEN 403 Access denied
-NOT_FOUND 404 Resource missing
-RATE_LIMITED 429 Quota exceeded
-VALIDATION_FAILED 422 Parameter validation failed
-TIMEOUT 504 Upstream timeout
-UPSTREAM_ERROR 502 Source fetch failed
-INTERNAL_ERROR 500 Unexpected error
-SERVICE_UNAVAILABLE 503 Downstream unavailable
+| Code | HTTP | Meaning |
+|:---|:---:|:---|
+| `BAD_REQUEST` | 400 | Malformed request |
+| `UNAUTHORIZED` | 401 | Missing credentials |
+| `FORBIDDEN` | 403 | Access denied |
+| `NOT_FOUND` | 404 | Resource missing |
+| `RATE_LIMITED` | 429 | Quota exceeded |
+| `VALIDATION_FAILED` | 422 | Parameter validation failed |
+| `TIMEOUT` | 504 | Upstream timeout |
+| `UPSTREAM_ERROR` | 502 | Source fetch failed |
+| `INTERNAL_ERROR` | 500 | Unexpected error |
+| `SERVICE_UNAVAILABLE` | 503 | Downstream unavailable |
 
 ---
 
 ## Sources
 
-<table>
-<tr>
-<td valign="top" width="50%">
+25 publishers, defined in `src/scraper/feeds.js`.
 
-Bangladesh
+| Publisher | Language | Region |
+|:---|:---|:---|
+| Prothom Alo — প্রথম আলো | Bangla | Bangladesh |
+| Jugantor — যুগান্তর | Bangla | Bangladesh |
+| Kaler Kantho — কালের কণ্ঠ | Bangla | Bangladesh |
+| Ittefaq — ইত্তেফাক | Bangla | Bangladesh |
+| Samakal — সমকাল | Bangla | Bangladesh |
+| Bangladesh Pratidin — বাংলাদেশ প্রতিদিন | Bangla | Bangladesh |
+| Dhaka Post — ঢাকা পোস্ট | Bangla | Bangladesh |
+| The Daily Star | English | Bangladesh |
+| BD News 24 | English | Bangladesh |
+| Dhaka Tribune | English | Bangladesh |
+| New Age | English | Bangladesh |
+| The Business Standard | English | Bangladesh |
+| BBC Bengali — বিবিসি বাংলা | Bangla | International |
+| Anandabazar — আনন্দবাজার | Bangla | International |
+| ESPNcricinfo | English | Sports |
+| TechCrunch | English | Tech |
+| Al Jazeera | English | International |
+| BBC News | English | International |
+| BBC World | English | International |
+| NDTV | English | India |
+| Times of India | English | India |
+| The Hindu | English | India |
+| The Guardian | English | International |
+| CNN | English | International |
+| DW News | English | International |
 
-Publisher Language
-Prothom Alo — প্রথম আলো Bangla
-Jugantor — যুগান্তর Bangla
-Kaler Kantho — কালের কণ্ঠ Bangla
-Ittefaq — ইত্তেফাক Bangla
-Samakal — সমকাল Bangla
-Bangladesh Pratidin Bangla
-Dhaka Post — ঢাকা পোস্ট Bangla
-The Daily Star English
-BD News 24 English
-Dhaka Tribune English
-New Age English
-The Business Standard English
+Seven sources are Cloudflare-blocked (403) from datacenter IPs — Jugantor, Kaler Kantho, Samakal, Bangladesh Pratidin, Dhaka Post, Anandabazar, TechCrunch — and the app keeps them and degrades gracefully: the other sources still serve. They work from a normal browser or Render.
 
-</td>
-<td valign="top" width="50%">
+---
 
-International
+## Architecture
 
-Publisher Language
-BBC Bengali — বিবিসি বাংলা Bangla
-VOA Bangla — ভয়েস অব আমেরিকা Bangla
-Anandabazar — আনন্দবাজার Bangla
-Cricbuzz English
-TechCrunch English
+### Request lifecycle
 
-</td>
-</tr>
-</table>
+```mermaid
+flowchart TB
+    Client([Client request]) --> RID[Request ID<br/>assign uuid]
+    RID --> VER[API version<br/>resolve from URL or header]
+    VER --> DDOS[DDoS shield<br/>per-IP RPS check]
+    DDOS --> RL[Rate limit<br/>tier-based quota]
+    RL --> CN[Content negotiation<br/>json / rss / xml / csv]
+    CN --> ROUTE[Route handler<br/>business logic]
+    ROUTE --> ETAG[ETag<br/>conditional response]
+    ETAG --> CC[Cache-Control<br/>public, max-age, swr]
+    CC --> Response([Response])
+```
+
+### Data pipeline
+
+```mermaid
+flowchart TB
+    CRON[Cron - every 5 min] --> FETCH[Parallel fetch<br/>25 sources]
+    FETCH --> PARSE[Parse RSS / Atom<br/>Clean HTML<br/>Extract images]
+    PARSE --> DEDUPE[Dedupe by title<br/>Jaccard clustering]
+    DEDUPE --> ENRICH[Enrichment layer]
+    ENRICH --> SI[Search index<br/>inverted]
+    ENRICH --> VS[Vector store<br/>256-dim]
+    ENRICH --> TC[Timeline<br/>clusters]
+    SI --> BROADCAST[Broadcast + dispatch]
+    VS --> BROADCAST
+    TC --> BROADCAST
+    BROADCAST --> SSE[SSE EventSource]
+    BROADCAST --> WH[Webhook delivery]
+    BROADCAST --> SIO[Socket.IO emit]
+```
+
+### Layered structure
+
+```text
+Client (browser, mobile, bot, CLI)
+  -> Middleware (request ID, API version, DDoS, rate limit, ETag,
+                 content negotiation, cache control, error handler)
+  -> Service layer (search, RAG, entity, bias, timeline, related,
+                    personalize, queue, SSE, webhook, image proxy)
+  -> Data layer (scraper, dedupe, summarize, categorize, translate,
+                 cache Redis + LRU, metrics, logger, telemetry)
+```
 
 ---
 
 ## Configuration
 
-Copy .env.example to .env and adjust as needed.
+Copy `.env.example` to `.env`.
 
-```env
-NODE_ENV=production
-PORT=3000
-LOG_LEVEL=info
-
-API_VERSION=v1
-API_BASE_URL=https://raihan07-newsapi.vercel.app
-ALLOWED_ORIGINS=*
-
-REDIS_URL=
-CACHE_TTL_MS=300000
-
-RATE_LIMIT=120
-DDOS_MAX_RPS=300
-DDOS_BAN_MS=300000
-
-OTEL_EXPORTER_OTLP_ENDPOINT=
-OTEL_SERVICE_NAME=newsapi
-```
-
-Variable Default Purpose
-NODE_ENV development Runtime environment
-PORT 3000 HTTP server port
-LOG_LEVEL info Pino log level
-API_VERSION v1 Default API version
-API_BASE_URL — Public URL for docs links
-ALLOWED_ORIGINS * CORS whitelist
-REDIS_URL — Optional Redis connection
-CACHE_TTL_MS 300000 Cache TTL in milliseconds
-RATE_LIMIT 120 Requests per minute per IP
-DDOS_MAX_RPS 300 Requests per second before ban
-DDOS_BAN_MS 300000 Ban duration in milliseconds
-OTEL_EXPORTER_OTLP_ENDPOINT — Optional OpenTelemetry endpoint
-OTEL_SERVICE_NAME newsapi Service name for tracing
+| Variable | Default | Purpose |
+|:---|:---|:---|
+| `NODE_ENV` | `development` | Runtime environment |
+| `PORT` | `3000` | HTTP server port |
+| `LOG_LEVEL` | `info` | Pino log level |
+| `API_VERSION` | `v1` | Default API version |
+| `API_BASE_URL` | `http://localhost:3000` | Public URL for docs links |
+| `ALLOWED_ORIGINS` | `*` | CORS whitelist |
+| `REDIS_URL` | — | Optional Redis connection |
+| `CACHE_TTL_MS` | `300000` | Cache TTL in milliseconds |
+| `RATE_LIMIT` | `120` | Requests per minute per IP |
+| `DDOS_MAX_RPS` | `300` | Requests per second before ban |
+| `DDOS_BAN_MS` | `300000` | Ban duration in milliseconds |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | — | Optional OpenTelemetry endpoint |
+| `OTEL_SERVICE_NAME` | `newsapi` | Service name for tracing |
 
 ---
 
 ## Deployment
 
-<table>
-<tr>
-<td width="33%" valign="top">
-
-Vercel
-
-```bash
-vercel --prod
-```
-
-Configured for serverless via api/index.js.
-
-</td>
-<td width="33%" valign="top">
-
-Railway
-
-```bash
-railway login
-railway init
-railway up
-```
-
-Zero-config. Environment variables via dashboard.
-
-</td>
-<td width="33%" valign="top">
-
-Render
-
-1. Push repository to GitHub
-2. Create Web Service, connect repo
-3. Start command — node server.js
-
-</td>
-</tr>
-</table>
-
-Docker
-
-```bash
-docker build -t newsapi .
-docker run -p 3000:3000 --env-file .env newsapi
-```
-
-Docker Compose with Redis
-
-```bash
-docker compose up --build
-```
+| Platform | How |
+|:---|:---|
+| Vercel | Serverless via `api/index.js`; `vercel.json` routes `/api/*` to it and `/docs` to `public/docs.html` |
+| Render | Blueprint in `render.yaml` (Node, `npm ci --omit=dev`, start `node server.js`). A manually created service ignores the Blueprint — set the start command to `node server.js` in the dashboard |
+| Docker | `docker build -t newsapi .` then `docker run -p 3000:3000 --env-file .env newsapi` |
+| Any Node host | `npm ci --omit=dev && node server.js`, Node 20+ |
 
 ---
 
-## Project Structure
+## Project structure
 
-```
+```text
 NewsAPI/
+├── server.js                  HTTP server + Socket.IO attach
 ├── src/
-│   ├── app.js                    Express application
-│   ├── config/
-│   │   └── env.js                Environment accessor
-│   ├── lib/
-│   │   ├── logger.js             Pino configuration
-│   │   ├── errors.js             Typed error hierarchy
-│   │   ├── cache.js              Redis + LRU fallback
-│   │   └── telemetry.js          OpenTelemetry bootstrap
-│   ├── middleware/
-│   │   ├── requestId.js          Request correlation
-│   │   ├── apiVersion.js         Version resolution
-│   │   ├── errorHandler.js       Centralized error envelope
-│   │   ├── contentNegotiation.js MIME negotiation
-│   │   ├── etag.js               Conditional responses
-│   │   ├── cacheControl.js       Cache headers
-│   │   └── ddos.js               Rate shield
-│   ├── services/
-│   │   ├── metrics.js            Prometheus registry
-│   │   ├── search.js             Inverted index
-│   │   ├── embeddings.js         Hash-based embeddings
-│   │   ├── vectorStore.js        Cosine similarity store
-│   │   ├── textRank.js           TextRank summarizer
-│   │   ├── entity.js             NER pipeline
-│   │   ├── bias.js               Reliability scoring
-│   │   ├── timeline.js           Story clustering
-│   │   ├── related.js            Similarity search
-│   │   ├── rag.js                RAG pipeline
-│   │   ├── personalize.js        Ranking engine
-│   │   ├── queue.js              In-memory job queue
-│   │   ├── sse.js                Server-Sent Events
-│   │   ├── webhook.js            Delivery with retry
-│   │   └── imageProxy.js         Sharp-based optimizer
-│   ├── routes/
-│   │   ├── index.js              Route aggregator
-│   │   ├── versioned.js          Version registry
-│   │   ├── news.v1.js            Version 1 handler
-│   │   ├── news.v2.js            Version 2 handler
-│   │   ├── news.js               Version router
-│   │   ├── search.js             Search endpoints
-│   │   ├── trending.js           Trending endpoint
-│   │   ├── translate.js          Translation
-│   │   ├── ask.js                RAG endpoint
-│   │   ├── stream.js             SSE endpoint
-│   │   ├── webhooks.js           Webhook CRUD
-│   │   ├── images.js             Image proxy
-│   │   ├── stats.js              Runtime stats
-│   │   ├── health.js             Health probes
-│   │   ├── mobile.js             Mobile feed
-│   │   ├── bundle.js             Multi-category
-│   │   ├── country.js            Country feeds
-│   │   └── digest.js             Daily digest
-│   └── scraper/
-│       ├── feeds.js              Source definitions
-│       ├── scraper.js            Fetch + parse
-│       ├── dedupe.js             Jaccard clustering
-│       ├── summarize.js          Extractive summary
-│       ├── categorize.js         Category detection
-│       ├── trending.js           Frequency analysis
-│       ├── translate.js          Translation proxy
-│       └── formats.js            RSS, XML, CSV
+│   ├── app.js                 Express app, middleware stack, mounts
+│   ├── config/env.js          Environment accessor
+│   ├── lib/                   logger, errors, cache (Redis + LRU), telemetry
+│   ├── middleware/            requestId, apiVersion, ddos, errorHandler,
+│   │                          contentNegotiation, etag, cacheControl
+│   ├── services/              search, rag, entity, bias, timeline, related,
+│   │                          personalize, queue, sse, webhook, imageProxy,
+│   │                          metrics, embeddings, vectorStore, textRank
+│   ├── routes/                news (+ v1/v2), search, trending, translate,
+│   │                          ask, stream, webhooks, images, stats, mobile,
+│   │                          bundle, country, digest, video, article,
+│   │                          weather, breaking, health, index
+│   └── scraper/               feeds, scraper, dedupe, summarize, categorize,
+│                              trending, translate, formats, article, videos
 ├── public/
-│   ├── index.html                Reader UI
-│   ├── docs.html                 API documentation
-│   ├── logo.png                  Brand mark
-│   └── preview.png               Social preview
-├── docker-compose.yml
-├── Dockerfile
+│   ├── index.html             Reader UI
+│   ├── docs.html              API documentation page
+│   ├── logo.png               Brand mark
+│   └── preview.png            Social preview (1200x630)
+├── docs/
+│   └── banner.png             README hero banner
+├── api/index.js               Vercel serverless entry
+├── Dockerfile                 node:20-alpine + ffmpeg + yt-dlp
+├── render.yaml                Render Blueprint
+├── vercel.json                Vercel routing
 ├── .env.example
-├── package.json
-└── server.js
+└── tests/api.test.js          16 tests (jest + supertest)
 ```
 
 ---
 
-Tech Stack
+## Technical internals
 
-<table>
-<tr>
-<td align="center" width="96"><img src="https://cdn.simpleicons.org/nodedotjs/5FA04E" width="36" height="36" /><br /><sub>Node.js</sub></td>
-<td align="center" width="96"><img src="https://cdn.simpleicons.org/express/ffffff" width="36" height="36" /><br /><sub>Express</sub></td>
-<td align="center" width="96"><img src="https://cdn.simpleicons.org/redis/DC382D" width="36" height="36" /><br /><sub>Redis</sub></td>
-<td align="center" width="96"><img src="https://cdn.simpleicons.org/socketdotio/ffffff" width="36" height="36" /><br /><sub>Socket.IO</sub></td>
-<td align="center" width="96"><img src="https://cdn.simpleicons.org/docker/2496ED" width="36" height="36" /><br /><sub>Docker</sub></td>
-<td align="center" width="96"><img src="https://cdn.simpleicons.org/prometheus/E6522C" width="36" height="36" /><br /><sub>Prometheus</sub></td>
-<td align="center" width="96"><img src="https://cdn.simpleicons.org/opentelemetry/000000" width="36" height="36" /><br /><sub>OpenTelemetry</sub></td>
-</tr>
-</table>
-
----
-
-Keyboard Shortcuts
-
-The web UI is fully keyboard-driven.
-
-Key Action
-⌘ K or Ctrl K Open command palette
-/ Focus search
-R Refresh feed
-S Toggle saved view
-T Toggle theme
-A Open Ask AI
-G Grid layout
-L List layout
-Esc Close active overlay
+| Area | How it works |
+|:---|:---|
+| Fetching | Axios with retry (`axios-retry`), parallel fetch of all feeds on a 5-minute cron; Cheerio parses RSS/Atom |
+| Dedupe | Jaccard similarity on titles clusters the same story across publishers; duplicates are attached to the canonical item |
+| Search | Inverted index built from fetched articles; fuzzy prefix matching; falls back to a live fetch when the index is empty on a fresh boot |
+| Vectors | 256-dim hash-based embeddings, cosine similarity in an in-memory vector store |
+| Summaries | TextRank extractive summarization, two sentences |
+| Entities and bias | `compromise` NLP for entity extraction; a rules-based reliability and sensationalism scorer |
+| Translation | Translation proxy used by `/api/translate` and the v2 `?translate=` parameter |
+| Cache | Redis when `REDIS_URL` is set, LRU in-memory fallback; ETag and `Cache-Control: public, max-age=60, stale-while-revalidate=300` on `/api` |
+| Realtime | SSE broadcast on new stories, webhook dispatch with HMAC signing and exponential backoff, Socket.IO `news` events |
+| Images | Sharp-based proxy, WebP/AVIF conversion, width and quality parameters |
+| Video download | Direct `.mp4`/`.webm` links are proxied with Range support; YouTube/Vimeo go through `yt-dlp -g` resolve-then-stream, and a failure returns 502 with yt-dlp's real error, never an empty 200 |
+| Article extraction | Host allowlist is the configured news sources plus YouTube/Vimeo only, so the endpoint cannot be used as an open proxy |
+| Observability | Pino structured logs, Prometheus registry, OpenTelemetry bootstrap when an OTLP endpoint is set |
 
 ---
 
-## Performance
+## Limits and honest notes
 
-Measured on a single-core cloud instance with Redis enabled.
+| Limit | Detail |
+|:---|:---|
+| No verified live deployment | Both deployment URLs named in earlier docs returned 404 on 2026-12-01; verify your own deploy before sharing a demo link |
+| Cloudflare-blocked sources | 7 of 25 sources return 403 from datacenter IPs; they degrade gracefully but may be missing from feeds served from those IPs |
+| YouTube + yt-dlp | From some shared egress IPs YouTube answers yt-dlp with "Sign in to confirm you're not a bot"; on Render it resolves normally |
+| Open-Meteo rate limits | The weather endpoint returns 502 with a clear message if Open-Meteo rate-limits the shared egress IP |
+| Video channels | Only the BBC News and Al Jazeera English YouTube channel IDs verified live are listed |
+| No auth | The API is open by design; put it behind your own auth or allowlist if you expose it publicly |
+| No LICENSE file | `package.json` declares MIT, but no `LICENSE` file is in the repo yet |
+| No docker-compose file | The old docs mentioned `docker compose up`; there is no `docker-compose.yml` in the repo — use plain Docker or add one |
 
-Operation p50 p95
-GET /api/news (cached) 8 ms 22 ms
-GET /api/news (fresh) 340 ms 720 ms
-GET /api/search?q=... 12 ms 45 ms
-GET /api/trending 15 ms 60 ms
-GET /api/ask?q=... 90 ms 210 ms
-GET /api/images?f=webp (cached) 6 ms 18 ms
+### Responsible use
 
-Cache hit ratio typically exceeds 85 percent under normal load.
+News content belongs to its publishers. This API re-serves public RSS feeds with attribution to the source; check each publisher's terms before redistributing at scale. The article and video-download endpoints are allowlisted to news sources and YouTube/Vimeo so they cannot be used as an open proxy — keep it that way, and respect robots and rate limits of the sources you poll.
 
 ---
 
-Development
+## Changelog
 
-```bash
-npm run dev       # nodemon with hot reload
-npm start         # production mode
-```
+### 4.0.0 — 2026-11-30
+
+- Sources grew from 17 to 25, all verified live: Al Jazeera, BBC News, BBC World, NDTV, Times of India, The Hindu, The Guardian, CNN, DW News.
+- Fixed the Dhaka Tribune feed URL (`/feed/` with trailing slash); replaced the dead Cricbuzz feed with ESPNcricinfo; removed VOA Bangla (its API returns `Invalid url` on every path tried).
+- Implemented endpoints the UI called but that never existed: `/api/news/related`, `/timeline`, `/analysis`, `/entities`, `/for-you`; v2 `?autoCat=true` and `?translate=bn` now actually work; v1 `total` is now the real total, with `hasMore`.
+- Added video news and downloads (`/api/videos`, `/api/video/extract`, `/api/video/download`), full article extraction, weather, and breaking news.
+- Fixed the Socket.IO live pill (no server was ever attached; the UI shadowed the global `io`), search cold-start on fresh boot, and the missing `test` script — 16/16 tests pass.
+- Added `render.yaml`.
+
+Earlier history is in the git log.
 
 ---
 
 ## Roadmap
 
-Status Feature
-Shipped Multi-source aggregation with 20+ publishers
-Shipped Redis + LRU hybrid cache
-Shipped Full-text search with autocomplete
-Shipped Ask AI — retrieval-augmented question answering
-Shipped Entity extraction, bias scoring, sentiment
-Shipped Server-Sent Events and webhook delivery
-Shipped HMAC-signed webhooks with dead-letter queue
-Shipped On-the-fly image optimization
-Shipped Prometheus metrics and health probes
-Shipped API versioning with deprecation policy
-Planned User accounts and authentication
-Planned Cloud push notifications
-Planned GraphQL endpoint
-Planned Native iOS and Android clients
-Planned Self-hosted vector database backend
-Planned Fine-tuned Bangla summarization model
+| Status | Feature |
+|:---|:---|
+| Shipped | Multi-source aggregation with 25 publishers |
+| Shipped | Redis + LRU hybrid cache |
+| Shipped | Full-text search with autocomplete |
+| Shipped | Ask AI — retrieval-augmented question answering |
+| Shipped | Entity extraction, bias scoring, sentiment |
+| Shipped | Server-Sent Events and webhook delivery |
+| Shipped | HMAC-signed webhooks with dead-letter queue |
+| Shipped | On-the-fly image optimization |
+| Shipped | Prometheus metrics and health probes |
+| Shipped | API versioning with deprecation policy |
+| Planned | User accounts and authentication |
+| Planned | Cloud push notifications |
+| Planned | GraphQL endpoint |
+| Planned | Native iOS and Android clients |
+| Planned | Self-hosted vector database backend |
+| Planned | Fine-tuned Bangla summarization model |
 
 ---
 
 ## Contributing
 
-Contributions are what make open source exceptional. Any contribution you make is genuinely appreciated.
-
 1. Fork the repository
-2. Create your feature branch
-   ```bash
-   git checkout -b feature/amazing-feature
-   ```
-3. Commit with a conventional message
-   ```bash
-   git commit -m "feat: add amazing feature"
-   ```
-4. Push to your branch
-   ```bash
-   git push origin feature/amazing-feature
-   ```
-5. Open a Pull Request
-
-Commit conventions — feat, fix, docs, chore, refactor, perf, test.
-
-Please ensure tests pass and lint is clean before submitting.
+2. Create a feature branch: `git checkout -b feature/amazing-feature`
+3. Commit with a conventional message (`feat`, `fix`, `docs`, `chore`, `refactor`, `perf`, `test`)
+4. Make sure `npm test` passes
+5. Open a pull request
 
 ---
 
 ## License
 
-Released under the MIT License. See LICENSE for the full text.
-
----
-
-## Contact
-
-Maintainer — Raihan
-GitHub — @raihan-rifat07
-Live — raihan07-newsapi.vercel.app
-Repository — github.com/raihan-rifat07/NewsAPI
+MIT, as declared in `package.json`. No `LICENSE` file is in the repo yet.
 
 ---
 
 <div align="center">
 
 <sub>Built with Node.js, Express, and an obsession with clean data.</sub>
-
-<br />
-<br />
-
-If this project is useful, consider giving it a star — it genuinely helps.
-
-<br />
-
-<sub>Copyright 2025 Raihan · MIT License · Made in Bangladesh</sub>
 
 </div>
