@@ -14,17 +14,17 @@ A production-grade, multi-source news aggregation API delivering real-time Bangl
 <br />
 
 [![Live](https://img.shields.io/badge/status-live-22c55e?style=flat-square)](https://raihan07-newsapi.vercel.app)
-[![Release](https://img.shields.io/github/v/release/raihan-rifat007/NewsAPI?style=flat-square&color=fafafa&label=release)](https://github.com/raihan-rifat007/NewsAPI/releases)
-[![License](https://img.shields.io/github/license/raihan-rifat007/NewsAPI?style=flat-square&color=fafafa)](./LICENSE)
+[![Release](https://img.shields.io/github/v/release/raihan-rifat07/NewsAPI?style=flat-square&color=fafafa&label=release)](https://github.com/raihan-rifat07/NewsAPI/releases)
+[![License](https://img.shields.io/github/license/raihan-rifat07/NewsAPI?style=flat-square&color=fafafa)](./LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D20-3c873a?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org)
 [![Express](https://img.shields.io/badge/express-4.x-fafafa?style=flat-square&logo=express&logoColor=000)](https://expressjs.com)
 [![Docker](https://img.shields.io/badge/docker-ready-2496ed?style=flat-square&logo=docker&logoColor=white)](./Dockerfile)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-fafafa?style=flat-square)](./CONTRIBUTING.md)
-[![Stars](https://img.shields.io/github/stars/raihan-rifat007/NewsAPI?style=flat-square&color=fafafa)](https://github.com/raihan-rifat007/NewsAPI/stargazers)
+[![Stars](https://img.shields.io/github/stars/raihan-rifat07/NewsAPI?style=flat-square&color=fafafa)](https://github.com/raihan-rifat07/NewsAPI/stargazers)
 
 <br />
 
-[Live Demo](https://raihan07-newsapi.vercel.app) · [Documentation](https://raihan07-newsapi.vercel.app/docs) · [API Root](https://raihan07-newsapi.vercel.app/api) · [Report Bug](https://github.com/raihan-rifat007/NewsAPI/issues) · [Request Feature](https://github.com/raihan-rifat007/NewsAPI/issues)
+[Live Demo](https://raihan07-newsapi.vercel.app) · [Documentation](https://raihan07-newsapi.vercel.app/docs) · [API Root](https://raihan07-newsapi.vercel.app/api) · [Report Bug](https://github.com/raihan-rifat07/NewsAPI/issues) · [Request Feature](https://github.com/raihan-rifat07/NewsAPI/issues)
 
 </div>
 
@@ -80,7 +80,7 @@ graph LR
 
 ---
 
-Highlights
+## Highlights
 
 <table>
 <tr>
@@ -172,7 +172,7 @@ Reverse-engineered 2026-11-30 against the live sources. Every claim below was ve
 
 ---
 
-Architecture
+## Architecture
 
 Request Lifecycle
 
@@ -240,12 +240,12 @@ Layered Structure
 
 ---
 
-Quick Start
+## Quick Start
 
 Local
 
 ```bash
-git clone https://github.com/raihan-rifat007/NewsAPI.git
+git clone https://github.com/raihan-rifat07/NewsAPI.git
 cd NewsAPI
 npm install
 cp .env.example .env
@@ -265,12 +265,12 @@ Brings up NewsAPI plus Redis in one command.
 One-liner
 
 ```bash
-git clone https://github.com/raihan-rifat007/NewsAPI.git && cd NewsAPI && npm install && npm start
+git clone https://github.com/raihan-rifat07/NewsAPI.git && cd NewsAPI && npm install && npm start
 ```
 
 ---
 
-API Reference
+## API Reference
 
 Base URL — https://raihan07-newsapi.vercel.app/api
 Rate limit — 120 requests per minute per IP
@@ -499,7 +499,7 @@ SERVICE_UNAVAILABLE 503 Downstream unavailable
 
 ---
 
-Sources
+## Sources
 
 <table>
 <tr>
@@ -539,7 +539,7 @@ TechCrunch English
 
 ---
 
-Configuration
+## Configuration
 
 Copy .env.example to .env and adjust as needed.
 
@@ -580,7 +580,7 @@ OTEL_SERVICE_NAME newsapi Service name for tracing
 
 ---
 
-Deployment
+## Deployment
 
 <table>
 <tr>
@@ -635,7 +635,7 @@ docker compose up --build
 
 ---
 
-Project Structure
+## Project Structure
 
 ```
 NewsAPI/
@@ -747,7 +747,7 @@ Esc Close active overlay
 
 ---
 
-Performance
+## Performance
 
 Measured on a single-core cloud instance with Redis enabled.
 
@@ -772,7 +772,7 @@ npm start         # production mode
 
 ---
 
-Roadmap
+## Roadmap
 
 Status Feature
 Shipped Multi-source aggregation with 20+ publishers
@@ -794,7 +794,7 @@ Planned Fine-tuned Bangla summarization model
 
 ---
 
-Contributing
+## Contributing
 
 Contributions are what make open source exceptional. Any contribution you make is genuinely appreciated.
 
@@ -819,18 +819,18 @@ Please ensure tests pass and lint is clean before submitting.
 
 ---
 
-License
+## License
 
 Released under the MIT License. See LICENSE for the full text.
 
 ---
 
-Contact
+## Contact
 
 Maintainer — Raihan
-GitHub — @raihan-rifat007
+GitHub — @raihan-rifat07
 Live — raihan07-newsapi.vercel.app
-Repository — github.com/raihan-rifat007/NewsAPI
+Repository — github.com/raihan-rifat07/NewsAPI
 
 ---
 
