@@ -22,6 +22,20 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;0,900;1,400;1,700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@300;400;500&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+<link rel="stylesheet" href="/vendor/sileo-toast.css" />
+<link rel="stylesheet" href="/vendor/gooey-search-tabs.css" />
+<style>
+/* Gooey search tabs themed to NewsAPI (cream/ink, follows data-theme). */
+#gooeySearch .gooey-search-tabs-wrapper{
+--gst-bg:var(--cream);--gst-text:var(--ink-3);--gst-input-text:var(--ink);
+--gst-placeholder:var(--ink-4);--gst-shadow:var(--shadow-soft);
+--gst-hover:var(--cream-2);--gst-focus-ring:var(--accent);
+--gst-tab-indicator-bg:var(--ink);--gst-tab-active-text:var(--cream);
+--gst-bridge-bg:var(--cream);
+}
+#gooeySearch{overflow-x:auto;scrollbar-width:none;max-width:100%}
+#gooeySearch::-webkit-scrollbar{display:none}
+</style>
 <style>
 :root{
 --cream:#FFFFFF;--cream-2:#F4F4F4;--cream-3:#E5E5E5;--cream-4:#DCDCDC;
@@ -102,13 +116,9 @@ img{max-width:100%;display:block}
 /* Container */
 .wrap{max-width:var(--container-max);margin:0 auto;padding:0 32px 120px}
 
-/* Tabs as pills */
+/* Tabs row hosts the gooey search + category tabs (see #gooeySearch) */
 .tabs-row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:8px 0 20px;align-items:center}
 .tabs-row::-webkit-scrollbar{display:none}
-.tab{padding:10px 18px;font-size:0.8125rem;font-weight:500;color:var(--ink-3);border-radius:var(--radius-pill);white-space:nowrap;display:inline-flex;align-items:center;gap:8px;transition:all .25s var(--ease-out);flex-shrink:0;background:var(--cream);border:1px solid var(--line-2)}
-.tab:hover{color:var(--ink);border-color:var(--ink);transform:translateY(-1px)}
-.tab.active{color:var(--cream);background:var(--ink);border-color:var(--ink);font-weight:500;box-shadow:var(--shadow-soft)}
-.tab i{font-size:0.9rem}
 
 /* Sources */
 .sources-row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 0 24px;align-items:center}
@@ -324,14 +334,6 @@ img{max-width:100%;display:block}
 .reader-related .rel .info .t{font-size:0.82rem;font-weight:500;color:var(--ink-2);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .reader-related .rel .info .s{font-size:0.68rem;color:var(--ink-3);margin-top:5px}
 
-/* Toasts */
-.toasts{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:10px;z-index:600;pointer-events:none}
-.toast{background:var(--ink);color:var(--cream);padding:14px 22px;border-radius:var(--radius-pill);font-size:0.82rem;font-weight:500;box-shadow:var(--shadow-float);display:flex;align-items:center;gap:11px;animation:toastIn .4s var(--ease-spring);pointer-events:auto}
-@keyframes toastIn{from{opacity:0;transform:translateY(28px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
-.toast.out{animation:toastOut .3s var(--ease-out) forwards}
-@keyframes toastOut{to{opacity:0;transform:translateY(14px)}}
-.toast i{font-size:0.95rem}
-
 /* FAB */
 .fab{position:fixed;bottom:28px;right:28px;width:52px;height:52px;border-radius:var(--radius-pill);background:var(--ink);color:var(--cream);display:inline-flex;align-items:center;justify-content:center;box-shadow:var(--shadow-card);z-index:200;opacity:0;transform:translateY(20px) scale(.8);pointer-events:none;transition:all .4s var(--ease-spring)}
 .fab.show{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
@@ -377,7 +379,6 @@ body{padding-top:80px}
 .ask-head h2{font-size:1.25rem}
 .bottom-nav{display:flex}
 .fab{bottom:96px;right:20px}
-.toasts{bottom:96px}
 .toolbar-inner{padding:10px 12px}
 }
 @media (max-width:480px){
@@ -422,19 +423,8 @@ body{padding-top:80px}
 
 <div class="wrap">
 
-<!-- Tabs -->
-<div class="tabs-row" id="tabs">
-  <button class="tab active" data-cat="top"><i class="bi bi-fire"></i>Top</button>
-  <button class="tab" data-cat="bangladesh"><i class="bi bi-house-door"></i>Bangladesh</button>
-  <button class="tab" data-cat="international"><i class="bi bi-globe2"></i>World</button>
-  <button class="tab" data-cat="sports"><i class="bi bi-trophy"></i>Sports</button>
-  <button class="tab" data-cat="tech"><i class="bi bi-cpu"></i>Tech</button>
-  <button class="tab" data-cat="entertainment"><i class="bi bi-camera-reels"></i>Entertainment</button>
-  <button class="tab" data-cat="politics"><i class="bi bi-bank"></i>Politics</button>
-  <button class="tab" data-cat="trending"><i class="bi bi-graph-up-arrow"></i>Trending</button>
-  <button class="tab" data-cat="saved"><i class="bi bi-bookmark"></i>Saved</button>
-  <button class="tab" data-cat="videos"><i class="bi bi-play-circle"></i>Videos</button>
-</div>
+<!-- Gooey search + category tabs (mounted by GooeySearchTabs) -->
+<div class="tabs-row" id="tabs"><div id="gooeySearch"></div></div>
 
 <!-- Sources -->
 <div class="sources-row" id="sources"></div>
@@ -566,8 +556,8 @@ body{padding-top:80px}
   <div class="reader-box" id="readerBox"></div>
 </div>
 
-<div class="toasts" id="toasts"></div>
-
+<script src="/vendor/sileo-toast.js"></script>
+<script src="/vendor/gooey-search-tabs.js"></script>
 <script>
 const S={cat:"top",source:"",lang:"",query:"",translate:"",summary:false,dedupe:true,loading:false,page:1,hasMore:true,layout:localStorage.getItem("newsapi_layout")||"grid",view:"feed",total:0,sources:[]};
 const BM_KEY="newsapi_bookmarks_v8";
@@ -579,11 +569,21 @@ const $$=(sel,root=document)=>root.querySelectorAll(sel);
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function timeAgo(iso){if(!iso)return"";const d=(Date.now()-new Date(iso))/1000;if(d<60)return"just now";if(d<3600)return Math.floor(d/60)+"m";if(d<86400)return Math.floor(d/3600)+"h";if(d<604800)return Math.floor(d/86400)+"d";return new Date(iso).toLocaleDateString("en-US",{month:"short",day:"numeric"});}
 function readTime(text){const w=(text||"").split(/\s+/).length;return Math.max(1,Math.round(w/200))+" min";}
-function toast(msg,icon="bi-info-circle"){const el=document.createElement("div");el.className="toast";el.innerHTML=`<i class="bi ${icon}"></i><span>${esc(msg)}</span>`;$("toasts").appendChild(el);setTimeout(()=>{el.classList.add("out");setTimeout(()=>el.remove(),250);},2400);}
+// Sileo toasts: bottom-center like the old custom toasts, theme follows the app.
+// (sileo inverts the fill: light theme -> dark pill, dark theme -> light pill,
+// which matches this app's ink-on-cream / cream-on-ink toast style.)
+if(window.sileo)sileo.init({position:"bottom-center",theme:localStorage.getItem(THEME_KEY)||"light",offset:{bottom:window.innerWidth<=768?96:28}});
+let toastSeq=0;
+function toast(msg,icon="bi-info-circle"){
+  if(!window.sileo)return;
+  const type=icon.indexOf("exclamation")!==-1?"warning"
+    :/check|bookmark-fill|link-45deg|download|file-text/.test(icon)?"success":"info";
+  sileo[type]({title:msg,id:"toast-"+(++toastSeq)+"-"+Date.now()});
+}
 
 function applyTheme(t){document.documentElement.setAttribute("data-theme",t);const btn=$("themeBtn");btn.querySelector("i").className="bi "+(t==="light"?"bi-sun":"bi-moon-stars");}
 applyTheme(localStorage.getItem(THEME_KEY)||"light");
-$("themeBtn").onclick=()=>{const next=document.documentElement.getAttribute("data-theme")==="light"?"dark":"light";localStorage.setItem(THEME_KEY,next);applyTheme(next);toast(`Theme: ${next}`,next==="light"?"bi-sun":"bi-moon-stars");};
+$("themeBtn").onclick=()=>{const next=document.documentElement.getAttribute("data-theme")==="light"?"dark":"light";localStorage.setItem(THEME_KEY,next);applyTheme(next);if(window.sileo)sileo.init({theme:next});if(typeof gooeySearch!=="undefined"&&gooeySearch)gooeySearch.setTheme(next);toast(`Theme: ${next}`,next==="light"?"bi-sun":"bi-moon-stars");};
 
 function loadBM(){try{return JSON.parse(localStorage.getItem(BM_KEY)||"[]");}catch{return[];}}
 function saveBM(l){localStorage.setItem(BM_KEY,JSON.stringify(l));updateSavedBadge();}
@@ -601,13 +601,40 @@ function onScroll(){const h=document.documentElement.scrollHeight-window.innerHe
 window.addEventListener("scroll",onScroll,{passive:true});
 fab.onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
 
-async function loadSources(){try{const r=await fetch("/api/news/sources");const d=await r.json();S.sources=d.sources||[];$("srcCount").textContent=S.sources.length;renderSourcePills();renderSidebarSources();}catch{}}
+async function loadSources(){try{const r=await fetch("/api/news/sources");const d=await r.json();S.sources=d.sources||[];$("srcCount").textContent=S.sources.length;renderSourcePills();renderSidebarSources();}catch(e){if(window.sileo)sileo.error({title:"Sources failed to load",description:String(e.message||e),id:"sources-err-"+Date.now()});}}
 
 function renderSourcePills(){const el=$("sources");el.innerHTML=`<button class="src-pill active" data-src=""><i class="bi bi-collection"></i>All sources</button>`;for(const s of S.sources){const p=document.createElement("button");p.className="src-pill";p.dataset.src=s.id;p.innerHTML=`<span>${esc(s.nameLocal||s.name)}</span><span class="src-flag">${esc(s.flag||"")}</span>`;el.appendChild(p);}el.onclick=(e)=>{const b=e.target.closest(".src-pill");if(!b)return;$$(".src-pill",el).forEach(x=>x.classList.remove("active"));b.classList.add("active");S.source=b.dataset.src;resetAndFetch();};}
 
 function renderSidebarSources(){const el=$("sourceList");el.innerHTML="";S.sources.slice(0,8).forEach(s=>{const item=document.createElement("button");item.className="trend-item";item.innerHTML=`<span class="rank">${esc(s.flag||"—")}</span><span class="word">${esc(s.nameLocal||s.name)}</span><span class="count">${s.lang.toUpperCase()}</span>`;item.onclick=()=>{S.source=s.id;$$(".src-pill").forEach(x=>x.classList.toggle("active",x.dataset.src===s.id));resetAndFetch();};el.appendChild(item);});}
 
-$("tabs").onclick=(e)=>{const t=e.target.closest(".tab");if(!t)return;$$(".tab").forEach(x=>x.classList.remove("active"));t.classList.add("active");const c=t.dataset.cat;S.view=(c==="trending"||c==="saved"||c==="videos")?c:"feed";S.cat=S.view==="feed"?c:"top";if(S.view==="trending")renderTrending();else if(S.view==="saved")renderSaved();else if(S.view==="videos")renderVideos();else resetAndFetch();syncBottomNav();};
+// Category switching shared by the gooey tabs, bottom nav, commands and trending chips.
+function switchCategory(cat){S.view=(cat==="trending"||cat==="saved"||cat==="videos")?cat:"feed";S.cat=S.view==="feed"?cat:"top";if(S.view==="trending")renderTrending();else if(S.view==="saved")renderSaved();else if(S.view==="videos")renderVideos();else resetAndFetch();syncBottomNav();}
+function clickTab(cat){if(typeof gooeySearch!=="undefined"&&gooeySearch)gooeySearch.setActiveTab(cat);switchCategory(cat);}
+
+// Gooey search + category tabs: the same 10 real sections as the old tab row.
+// onTabChange switches the real category; onSearch runs the real search.
+const NEWS_TABS=[
+  {label:"Top",value:"top",icon:'<i class="bi bi-fire"></i>'},
+  {label:"Bangladesh",value:"bangladesh",icon:'<i class="bi bi-house-door"></i>'},
+  {label:"World",value:"international",icon:'<i class="bi bi-globe2"></i>'},
+  {label:"Sports",value:"sports",icon:'<i class="bi bi-trophy"></i>'},
+  {label:"Tech",value:"tech",icon:'<i class="bi bi-cpu"></i>'},
+  {label:"Entertainment",value:"entertainment",icon:'<i class="bi bi-camera-reels"></i>'},
+  {label:"Politics",value:"politics",icon:'<i class="bi bi-bank"></i>'},
+  {label:"Trending",value:"trending",icon:'<i class="bi bi-graph-up-arrow"></i>'},
+  {label:"Saved",value:"saved",icon:'<i class="bi bi-bookmark"></i>'},
+  {label:"Videos",value:"videos",icon:'<i class="bi bi-play-circle"></i>'}
+];
+const gooeySearch=window.GooeySearchTabs?GooeySearchTabs.mount("#gooeySearch",{
+  tabs:NEWS_TABS,
+  placeholder:"Search headlines, sources, topics…",
+  preset:"smooth",
+  gooey:true,
+  gooeyIntensity:0.5,
+  theme:localStorage.getItem(THEME_KEY)||"light",
+  onTabChange:(cat)=>switchCategory(cat),
+  onSearch:(q)=>{const query=String(q||"").trim();if(!query)return;S.query=query;$("searchLabel").textContent=query;S.view="feed";S.cat="top";gooeySearch.setActiveTab("top");resetAndFetch();}
+}):null;
 
 $("translateSel").onchange=(e)=>{S.translate=e.target.value;resetAndFetch();};
 $("langSel").onchange=(e)=>{S.lang=e.target.value;resetAndFetch();};
@@ -619,7 +646,7 @@ function buildURL(){let url=`/api/news?limit=48&page=${S.page}&dedupe=${S.dedupe
 
 function resetAndFetch(){S.page=1;S.hasMore=true;$("grid").innerHTML="";fetchNews();}
 
-async function fetchNews(){if(S.loading||!S.hasMore)return;S.loading=true;if(S.page===1)renderSkeleton();try{const r=await fetch(buildURL());const d=await r.json();if(!d.status)throw new Error(d.error?.message||d.error||"API error");if(S.page===1)$("grid").innerHTML="";renderNews(d.news||[],S.page===1);S.hasMore=!!d.hasMore;S.total+=(d.news||[]).length;S.page++;updateStatus();setupInfinite();}catch(e){if(S.page===1)renderError(e.message);}finally{S.loading=false;}}
+async function fetchNews(){if(S.loading||!S.hasMore)return;S.loading=true;if(S.page===1)renderSkeleton();try{const r=await fetch(buildURL());const d=await r.json();if(!d.status)throw new Error(d.error?.message||d.error||"API error");if(S.page===1)$("grid").innerHTML="";renderNews(d.news||[],S.page===1);if(S.page===1&&S.query&&window.sileo){const n=(d.news||[]).length;if(n)sileo.success({title:`${n} result${n>1?"s":""}`,description:`for "${S.query}"`,id:"search-"+Date.now()});else sileo.warning({title:"No results",description:`Nothing found for "${S.query}"`,id:"search-"+Date.now()});}S.hasMore=!!d.hasMore;S.total+=(d.news||[]).length;S.page++;updateStatus();setupInfinite();}catch(e){if(S.page===1)renderError(e.message);if(window.sileo)sileo.error({title:"Couldn't load news",description:String(e.message||e),id:"feed-err-"+Date.now()});}finally{S.loading=false;}}
 
 function updateStatus(){const text=S.view==="saved"?`${S.total} saved`:S.view==="trending"?"Trending topics":S.view==="videos"?"Video news":`${S.total} articles · 5m cache`;$("statusText").textContent=text;}
 
@@ -635,13 +662,13 @@ function makeCard(item,index){const el=document.createElement("article");el.clas
 let ioObserver=null;
 function setupInfinite(){if(ioObserver)ioObserver.disconnect();if(S.view!=="feed")return;const sentinel=document.createElement("div");sentinel.style.cssText="height:1px;grid-column:1/-1";$("grid").appendChild(sentinel);ioObserver=new IntersectionObserver((entries)=>{if(entries[0].isIntersecting&&S.hasMore&&!S.loading)fetchNews();},{rootMargin:"600px"});ioObserver.observe(sentinel);}
 
-async function renderVideos(){renderSkeleton();try{const r=await fetch("/api/videos?limit=30");const d=await r.json();$("grid").innerHTML="";$("grid").className="grid grid-view";(d.videos||[]).forEach((v)=>{const el=document.createElement("article");el.className="card";el.innerHTML=`<div class="card-inner"><div class="card-media">${v.thumbnail?`<img class="card-img" src="${esc(v.thumbnail)}" loading="lazy" alt="" />`:`<div class="card-img-ph"><i class="bi bi-play-circle"></i></div>`}<div class="gradient"></div><span class="card-chip"><i class="bi bi-play-fill"></i> ${esc(v.channel.name)}</span></div><div class="card-body"><h3 class="card-title">${esc(v.title)}</h3>${v.description?`<p class="card-desc">${esc(v.description)}</p>`:""}<div class="card-footer"><div class="card-meta"><span>${timeAgo(v.published)}</span></div><div style="display:flex;gap:8px"><a class="btn-pill" href="${esc(v.link)}" target="_blank" rel="noopener"><i class="bi bi-play"></i>Watch</a><a class="btn-pill" href="/api/video/download?url=${encodeURIComponent(v.link)}"><i class="bi bi-download"></i>Download</a></div></div></div></div>`;$("grid").appendChild(el);});S.total=(d.videos||[]).length;updateStatus();}catch(e){renderError(e.message);}}
+async function renderVideos(){renderSkeleton();try{const r=await fetch("/api/videos?limit=30");const d=await r.json();$("grid").innerHTML="";$("grid").className="grid grid-view";(d.videos||[]).forEach((v)=>{const el=document.createElement("article");el.className="card";el.innerHTML=`<div class="card-inner"><div class="card-media">${v.thumbnail?`<img class="card-img" src="${esc(v.thumbnail)}" loading="lazy" alt="" />`:`<div class="card-img-ph"><i class="bi bi-play-circle"></i></div>`}<div class="gradient"></div><span class="card-chip"><i class="bi bi-play-fill"></i> ${esc(v.channel.name)}</span></div><div class="card-body"><h3 class="card-title">${esc(v.title)}</h3>${v.description?`<p class="card-desc">${esc(v.description)}</p>`:""}<div class="card-footer"><div class="card-meta"><span>${timeAgo(v.published)}</span></div><div style="display:flex;gap:8px"><a class="btn-pill" href="${esc(v.link)}" target="_blank" rel="noopener"><i class="bi bi-play"></i>Watch</a><a class="btn-pill" href="/api/video/download?url=${encodeURIComponent(v.link)}" data-vdl><i class="bi bi-download"></i>Download</a></div></div></div></div>`;$("grid").appendChild(el);});S.total=(d.videos||[]).length;updateStatus();}catch(e){renderError(e.message);if(window.sileo)sileo.error({title:"Video news failed to load",description:String(e.message||e),id:"videos-err-"+Date.now()});}}
 async function loadWeather(){try{const r=await fetch("/api/weather?city=Dhaka");const d=await r.json();if(!d.status)return;$("wxNow").textContent=`${d.current.temperatureC}°C · ${d.current.condition}`;$("wxToday").textContent=`${d.today.minC}°–${d.today.maxC}°C · rain ${d.today.rainChance??"—"}%`;$("wxWind").textContent=`${d.current.windKmh} km/h`;}catch{}}
-async function renderTrending(){renderSkeleton();try{const r=await fetch(`/api/trending?limit=40${S.lang?"&lang="+S.lang:""}`);const d=await r.json();$("grid").innerHTML="";$("grid").className="grid grid-view";const wrap=document.createElement("div");wrap.className="trending-wrap";(d.topics||[]).forEach((t,i)=>{const chip=document.createElement("button");chip.className="trend-chip";chip.innerHTML=`<span class="rank">${i+1}</span><span>${esc(t.word)}</span><span class="count">${t.count}</span>`;chip.onclick=()=>{S.query=t.word;$("searchLabel").textContent=t.word;$$(".tab").forEach(x=>x.classList.remove("active"));document.querySelector('.tab[data-cat="top"]').classList.add("active");S.view="feed";S.cat="top";resetAndFetch();};wrap.appendChild(chip);});$("grid").appendChild(wrap);updateStatus();}catch(e){renderError(e.message);}}
+async function renderTrending(){renderSkeleton();try{const r=await fetch(`/api/trending?limit=40${S.lang?"&lang="+S.lang:""}`);const d=await r.json();$("grid").innerHTML="";$("grid").className="grid grid-view";const wrap=document.createElement("div");wrap.className="trending-wrap";(d.topics||[]).forEach((t,i)=>{const chip=document.createElement("button");chip.className="trend-chip";chip.innerHTML=`<span class="rank">${i+1}</span><span>${esc(t.word)}</span><span class="count">${t.count}</span>`;chip.onclick=()=>{S.query=t.word;$("searchLabel").textContent=t.word;clickTab("top");};wrap.appendChild(chip);});$("grid").appendChild(wrap);updateStatus();}catch(e){renderError(e.message);if(window.sileo)sileo.error({title:"Trending failed to load",description:String(e.message||e),id:"trending-err-"+Date.now()});}}
 
 function renderSaved(){const list=loadBM();S.total=list.length;updateStatus();if(!list.length){$("grid").innerHTML=`<div class="empty"><div class="empty-icon"><i class="bi bi-bookmark"></i></div><h3>No saved articles</h3><p>Bookmark stories to read them later.</p></div>`;return;}$("grid").innerHTML="";$("grid").className="grid "+S.layout+"-view";list.forEach((item,i)=>$("grid").appendChild(makeCard(item,i)));}
 
-function openReader(item){const title=S.translate&&item.titleTranslated?item.titleTranslated:item.title;const desc=S.translate&&item.descriptionTranslated?item.descriptionTranslated:item.description;const saved=isBM(item.link);const shareUrl=encodeURIComponent(item.link);const shareTxt=encodeURIComponent(item.title);$("readerBox").innerHTML=`<div class="reader-inner"><button class="reader-close" id="readerClose"><i class="bi bi-x-lg"></i></button><div class="reader-src"><span class="dot" style="width:6px;height:6px;border-radius:50%;background:var(--ink-3)"></span><span class="name">${esc(item.source.nameLocal||item.source.name)}</span><span class="flag">${esc(item.source.flag||"")}</span></div><h2 class="reader-title">${esc(title)}</h2><div class="reader-meta"><span><i class="bi bi-clock"></i>${timeAgo(item.pubDate)}</span><span><i class="bi bi-book"></i>${readTime(desc||title)}</span>${item.autoCategory?`<span><i class="bi bi-tag"></i>${esc(item.autoCategory)}</span>`:""}</div>${item.image?`<div class="reader-media"><img src="${esc(item.image)}" alt="" onerror="this.parentElement.style.display='none'"/></div>`:""}${item.summary?`<div class="card-summary" style="margin-bottom:22px"><i class="bi bi-stars"></i><span>${esc(item.summary)}</span></div>`:""}<p class="reader-content">${esc(desc||"No description available. Open the full article below.")}</p><div class="reader-actions"><a class="btn-pill btn-primary" href="${esc(item.link)}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i>Read full</a><button class="btn-pill" id="readerBM"><i class="bi ${saved?'bi-bookmark-fill':'bi-bookmark'}"></i><span>${saved?"Saved":"Save"}</span></button><button class="btn-pill" id="readerCopy"><i class="bi bi-link-45deg"></i>Copy</button><button class="btn-pill" id="readerFull"><i class="bi bi-file-text"></i>Full text</button><button class="btn-pill" id="readerVideo"><i class="bi bi-download"></i>Video</button><a class="btn-pill" href="https://wa.me/?text=${shareTxt}%20${shareUrl}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i>WhatsApp</a><a class="btn-pill" href="https://t.me/share/url?url=${shareUrl}&text=${shareTxt}" target="_blank" rel="noopener"><i class="bi bi-telegram"></i>Telegram</a></div><div class="reader-related" id="readerRelated"></div></div>`;$("reader").classList.add("open");document.body.style.overflow="hidden";$("readerClose").onclick=closeReader;$("readerCopy").onclick=()=>{navigator.clipboard.writeText(item.link);toast("Link copied","bi-link-45deg");};$("readerFull").onclick=async()=>{const b=$("readerFull");b.disabled=true;try{const r=await fetch(`/api/article?url=${encodeURIComponent(item.link)}&full=true`);const d=await r.json();if(d.status&&(d.paragraphs||[]).length){document.querySelector(".reader-content").innerHTML=d.paragraphs.map(p=>`<p style="margin-bottom:12px">${esc(p)}</p>`).join("");toast("Full text loaded","bi-file-text");}else toast("Full text not available","bi-exclamation-triangle");}catch{toast("Full text failed","bi-exclamation-triangle");}finally{b.disabled=false;}};
+function openReader(item){const title=S.translate&&item.titleTranslated?item.titleTranslated:item.title;const desc=S.translate&&item.descriptionTranslated?item.descriptionTranslated:item.description;const saved=isBM(item.link);const shareUrl=encodeURIComponent(item.link);const shareTxt=encodeURIComponent(item.title);$("readerBox").innerHTML=`<div class="reader-inner"><button class="reader-close" id="readerClose"><i class="bi bi-x-lg"></i></button><div class="reader-src"><span class="dot" style="width:6px;height:6px;border-radius:50%;background:var(--ink-3)"></span><span class="name">${esc(item.source.nameLocal||item.source.name)}</span><span class="flag">${esc(item.source.flag||"")}</span></div><h2 class="reader-title">${esc(title)}</h2><div class="reader-meta"><span><i class="bi bi-clock"></i>${timeAgo(item.pubDate)}</span><span><i class="bi bi-book"></i>${readTime(desc||title)}</span>${item.autoCategory?`<span><i class="bi bi-tag"></i>${esc(item.autoCategory)}</span>`:""}</div>${item.image?`<div class="reader-media"><img src="${esc(item.image)}" alt="" onerror="this.parentElement.style.display='none'"/></div>`:""}${item.summary?`<div class="card-summary" style="margin-bottom:22px"><i class="bi bi-stars"></i><span>${esc(item.summary)}</span></div>`:""}<p class="reader-content">${esc(desc||"No description available. Open the full article below.")}</p><div class="reader-actions"><a class="btn-pill btn-primary" href="${esc(item.link)}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i>Read full</a><button class="btn-pill" id="readerBM"><i class="bi ${saved?'bi-bookmark-fill':'bi-bookmark'}"></i><span>${saved?"Saved":"Save"}</span></button><button class="btn-pill" id="readerCopy"><i class="bi bi-link-45deg"></i>Copy</button><button class="btn-pill" id="readerFull"><i class="bi bi-file-text"></i>Full text</button><button class="btn-pill" id="readerVideo"><i class="bi bi-download"></i>Video</button><a class="btn-pill" href="https://wa.me/?text=${shareTxt}%20${shareUrl}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i>WhatsApp</a><a class="btn-pill" href="https://t.me/share/url?url=${shareUrl}&text=${shareTxt}" target="_blank" rel="noopener"><i class="bi bi-telegram"></i>Telegram</a></div><div class="reader-related" id="readerRelated"></div></div>`;$("reader").classList.add("open");document.body.style.overflow="hidden";$("readerClose").onclick=closeReader;$("readerCopy").onclick=()=>{navigator.clipboard.writeText(item.link).then(()=>toast("Link copied","bi-link-45deg")).catch(()=>{if(window.sileo)sileo.error({title:"Copy failed",description:"Clipboard unavailable in this browser.",id:"copy-"+Date.now()});});};$("readerFull").onclick=async()=>{const b=$("readerFull");b.disabled=true;try{const r=await fetch(`/api/article?url=${encodeURIComponent(item.link)}&full=true`);const d=await r.json();if(d.status&&(d.paragraphs||[]).length){document.querySelector(".reader-content").innerHTML=d.paragraphs.map(p=>`<p style="margin-bottom:12px">${esc(p)}</p>`).join("");toast("Full text loaded","bi-file-text");}else toast("Full text not available","bi-exclamation-triangle");}catch{toast("Full text failed","bi-exclamation-triangle");}finally{b.disabled=false;}};
 $("readerVideo").onclick=async()=>{const b=$("readerVideo");b.disabled=true;try{const r=await fetch(`/api/video/extract?url=${encodeURIComponent(item.link)}`);const d=await r.json();const v=(d.videos||[])[0];if(v){window.open(`/api/video/download?url=${encodeURIComponent(v.url)}`,"_blank");toast("Video download started","bi-download");}else toast("No video on this page","bi-exclamation-triangle");}catch{toast("Video check failed","bi-exclamation-triangle");}finally{b.disabled=false;}};
 const bmBtn=$("readerBM");bmBtn.onclick=()=>{const nowSaved=toggleBM(item);bmBtn.querySelector("i").className="bi "+(nowSaved?"bi-bookmark-fill":"bi-bookmark");bmBtn.querySelector("span").textContent=nowSaved?"Saved":"Save";};loadRelated(item.link);}
 
@@ -679,7 +706,6 @@ const CMDS=[
   {icon:"bi-lightning-charge-fill",label:"Open API",action:()=>window.open("/api","_blank")}
 ];
 
-function clickTab(cat){const t=document.querySelector(`.tab[data-cat="${cat}"]`);if(t)t.click();}
 let cmdkIdx=0,cmdkFiltered=[];
 function openCmdk(){$("cmdk").classList.add("open");$("cmdkInput").value="";$("cmdkInput").focus();renderCmdk("");}
 function closeCmdk(){$("cmdk").classList.remove("open");}
@@ -707,6 +733,9 @@ async function loadAPIStats(){try{const r=await fetch("/api/stats");const d=awai
 function connectLive(){if(typeof window.io!=="function")return;const socket=window.io();socket.on("connect",()=>$("livePill").classList.add("on"));socket.on("disconnect",()=>$("livePill").classList.remove("on"));socket.on("news",(p)=>{if(p&&p.count)toast(`${p.count} new stories`,"bi-lightning-charge-fill");});}
 
 setInterval(()=>{$$(".card-meta span:first-child, .featured-meta span:nth-child(3)").forEach(el=>{const t=el.textContent;if(t.endsWith("m")&&!t.includes("min")){const n=parseInt(t,10);if(!isNaN(n)&&n<60)el.textContent=(n+1)+"m";}});},60000);
+
+// Video-grid download links are plain anchors: toast on click, download proceeds natively.
+$("grid").addEventListener("click",(e)=>{if(e.target.closest("[data-vdl]"))toast("Video download started","bi-download");});
 
 loadSources();
 loadTrending();
