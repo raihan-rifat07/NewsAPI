@@ -148,7 +148,7 @@ docker build -t newsapi .
 docker run -p 3000:3000 --env-file .env newsapi
 ```
 
-The image is `node:20-alpine` with `ffmpeg` and `yt-dlp` installed, which is what enables real YouTube/Vimeo downloads on `GET /api/video/download`. There is no `docker-compose.yml` in this repo.
+The image is `node:20-alpine` with `ffmpeg` and `yt-dlp` installed, which is what enables real YouTube/Vimeo downloads on `GET /api/video/download`. A `docker-compose.yml` at the repo root runs the API + Redis: `docker compose up`.
 
 </details>
 
@@ -560,7 +560,7 @@ NewsAPI/
 | Video channels | Only the BBC News and Al Jazeera English YouTube channel IDs verified live are listed |
 | No auth | The API is open by design; put it behind your own auth or allowlist if you expose it publicly |
 | No LICENSE file | `package.json` declares MIT, but no `LICENSE` file is in the repo yet |
-| No docker-compose file | The old docs mentioned `docker compose up`; there is no `docker-compose.yml` in the repo — use plain Docker or add one |
+| Docker Compose | `docker-compose.yml` at the repo root runs the API + Redis: `docker compose up` |
 
 ### Responsible use
 
