@@ -1,9 +1,9 @@
 "use strict";
 
 const { randomUUID, createHmac, timingSafeEqual } = require("crypto");
-const axios = require("axios");
 const logger = require("../lib/logger");
 const metrics = require("./metrics");
+const { assertPublicUrl, postValidatedUrl } = require("./fetchValidatedUrl");
 
 const SUBS = new Map();
 const DLQ = [];
@@ -26,10 +26,19 @@ function verify(body, signature, secret) {
   }
 }
 
-function register({ url, events = ["news"], secret = null, filter = {} }) {
+// N-3: register is now async — the target URL is resolved and checked
+// BEFORE it is stored, so a private/loopback/link-local target
+// (e.g. http://169.254.169.254/latest/meta-data/) can never be registered.
+// Admin-key auth lives in src/routes/webhooks.js; this is the second layer
+// (defence in depth) and also protects delivery if a sub was created
+// before this fix. Existing subs are in-memory only and lost on restart,
+// so no persisted subscription breaks; dispatch of already-registered
+// public URLs is unchanged.
+async function register({ url, events = ["news"], secret = null, filter = {} }) {
   if (!url || !/^https?:\/\/[^\s]+/i.test(url)) {
     throw new Error("Invalid webhook URL");
   }
+  await assertPublicUrl(url);
 
   const id = randomUUID();
   const sub = {
@@ -82,14 +91,16 @@ async function deliver(sub, event, payload) {
   if (sub.secret) headers["X-NewsAPI-Signature"] = `sha256=${sign(body, sub.secret)}`;
 
   try {
-    const res = await axios.post(sub.url, body, {
-      headers,
-      timeout: 8000,
-      transformRequest: [(d) => d]
-    });
-    return { ok: true, status: res.status };
+    // N-3: was axios.post(sub.url) — followed redirects blindly and never
+    // re-validated the target, so a registered URL (or one whose DNS
+    // changed after registration) could point the server at an internal
+    // address on every 5-min dispatch. postValidatedUrl re-resolves and
+    // blocks private IPs on every delivery and follows NO redirects.
+    const res = await postValidatedUrl(sub.url, body, headers, { timeout: 8000 });
+    if (res.status >= 200 && res.status < 300) return { ok: true, status: res.status };
+    return { ok: false, status: res.status, error: `Webhook returned ${res.status}` };
   } catch (e) {
-    return { ok: false, status: e.response && e.response.status, error: e.message };
+    return { ok: false, status: undefined, error: e.message };
   }
 }
 

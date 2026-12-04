@@ -8,6 +8,7 @@ const cheerio = require("cheerio");
 const axiosRaw = require("axios");
 const cache = require("../lib/cache");
 const logger = require("../lib/logger");
+const { fetchValidatedUrl } = require("../services/fetchValidatedUrl");
 
 const client = axiosRaw.create({ timeout: 15000, maxRedirects: 5 });
 
@@ -135,13 +136,20 @@ async function extractFromUrl(url) {
   if (yt) return { url, title: null, thumbnail: `https://i.ytimg.com/vi/${yt[1]}/hqdefault.jpg`, videos: [{ url: `https://www.youtube.com/watch?v=${yt[1]}`, embedUrl: `https://www.youtube.com/embed/${yt[1]}`, videoId: yt[1], type: "youtube", provider: "youtube" }] };
   const vm = url.match(VIMEO_RE);
   if (vm) return { url, title: null, thumbnail: null, videos: [{ url: `https://vimeo.com/${vm[1]}`, embedUrl: `https://player.vimeo.com/video/${vm[1]}`, videoId: vm[1], type: "vimeo", provider: "vimeo" }] };
-  const res = await client.get(url, {
+  // N-2: was client.get(url) with no validation — any URL incl. private
+  // IPs, redirects followed blindly. fetchValidatedUrl blocks private /
+  // loopback / link-local / reserved IPs (DNS-rebind safe) and re-validates
+  // every redirect hop. 5 MB cap: this is an HTML page, not media.
+  const { data, finalUrl } = await fetchValidatedUrl(url, {
+    timeout: 15000,
+    maxBytes: 5 * 1024 * 1024,
     headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36", Accept: "text/html,application/xhtml+xml,*/*" }
   });
-  const $ = cheerio.load(res.data);
+  const html = data.toString("utf8");
+  const $ = cheerio.load(html);
   const title = $('meta[property="og:title"]').attr("content") || $("title").first().text().trim() || null;
   const thumbnail = $('meta[property="og:image"]').attr("content") || null;
-  return { url, title, thumbnail, videos: extractVideosFromHtml(res.data, url) };
+  return { url: finalUrl, title, thumbnail, videos: extractVideosFromHtml(html, finalUrl) };
 }
 
 module.exports = {

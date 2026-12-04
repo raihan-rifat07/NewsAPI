@@ -1,6 +1,11 @@
 "use strict";
+// Webhook routes now require WEBHOOK_ADMIN_KEY (N-3 fix) — set it before
+// the app (and its env module) is loaded.
+process.env.WEBHOOK_ADMIN_KEY = "test-admin-key";
 const request = require("supertest");
 const app = require("../src/app");
+
+const ADMIN = { "X-Webhook-Admin-Key": "test-admin-key" };
 
 jest.setTimeout(20000);
 
@@ -30,15 +35,57 @@ describe("NewsAPI v2", () => {
     expect(Array.isArray(res.body.topics)).toBe(true);
   });
 
+  test("POST /api/webhooks without admin key -> 401", async () => {
+    const res = await request(app).post("/api/webhooks").send({ url: "https://example.com/hook" });
+    expect(res.status).toBe(401);
+  });
+
   test("POST /api/webhooks validates URL", async () => {
-    const res = await request(app).post("/api/webhooks").send({ url: "not-a-url" });
+    const res = await request(app).post("/api/webhooks").set(ADMIN).send({ url: "not-a-url" });
+    expect(res.status).toBe(422);
+  });
+
+  test("POST /api/webhooks rejects private target", async () => {
+    const res = await request(app).post("/api/webhooks").set(ADMIN).send({ url: "http://169.254.169.254/latest/meta-data/" });
     expect(res.status).toBe(422);
   });
 
   test("POST /api/webhooks registers", async () => {
-    const res = await request(app).post("/api/webhooks").send({ url: "https://example.com/hook" });
+    const res = await request(app).post("/api/webhooks").set(ADMIN).send({ url: "https://example.com/hook" });
     expect(res.status).toBe(200);
     expect(res.body.webhook.id).toBeTruthy();
+  });
+
+  test("GET /api/webhooks without admin key -> 401", async () => {
+    const res = await request(app).get("/api/webhooks");
+    expect(res.status).toBe(401);
+  });
+
+  // SSRF guard (N-1, N-2, N-4): private / loopback targets are rejected
+  // before any fetch is attempted.
+  test("GET /api/images blocks metadata IP", async () => {
+    const res = await request(app).get("/api/images").query({ url: "http://169.254.169.254/latest/meta-data/" });
+    expect(res.status).toBe(400);
+  });
+
+  test("GET /api/images blocks localhost", async () => {
+    const res = await request(app).get("/api/images").query({ url: "http://localhost:3000/admin" });
+    expect(res.status).toBe(400);
+  });
+
+  test("GET /api/article blocks metadata IP", async () => {
+    const res = await request(app).get("/api/article").query({ url: "http://169.254.169.254/" });
+    expect(res.status).toBe(400);
+  });
+
+  test("GET /api/video/extract blocks localhost", async () => {
+    const res = await request(app).get("/api/video/extract").query({ url: "http://localhost:9/x" });
+    expect(res.status).toBe(400);
+  });
+
+  test("GET /api/video/download blocks metadata IP", async () => {
+    const res = await request(app).get("/api/video/download").query({ url: "http://169.254.169.254/x.mp4" });
+    expect(res.status).toBe(400);
   });
 
   test("GET /api/stats", async () => {

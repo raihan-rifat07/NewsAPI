@@ -22,6 +22,9 @@ router.get("/", async (req, res, next) => {
     res.json({ status: true, ...out });
   } catch (e) {
     if (/Host not allowed/.test(e.message)) return next(err.badRequest(e.message));
+    // SSRF-guard errors carry their own status (400 blocked / 413 too
+    // large) — pass them through instead of masking as 502.
+    if (e && typeof e.statusCode === "number" && e.statusCode < 500) return next(err.badRequest(e.message));
     next(err.upstream(e.message));
   }
 });

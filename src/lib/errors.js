@@ -31,6 +31,11 @@ function isApiError(e) {
 
 function toApiError(e) {
   if (isApiError(e)) return e;
+  // SSRF-guard errors (src/services/fetchValidatedUrl.js) already carry
+  // an HTTP status + public-safe message — honour them instead of 500.
+  if (e && typeof e.statusCode === "number") {
+    return new ApiError(e.code || "UPSTREAM_ERROR", e.message, e.statusCode);
+  }
   if (e && e.code === "ECONNABORTED") return err.timeout();
   if (e && e.response && e.response.status === 429) return err.rateLimited();
   if (e && e.response && e.response.status === 404) return err.notFound();

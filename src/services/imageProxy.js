@@ -1,24 +1,26 @@
 "use strict";
 
-const axios = require("axios");
 const sharp = require("sharp");
 const cache = require("../lib/cache");
+const { fetchValidatedUrl } = require("./fetchValidatedUrl");
 
 const ALLOWED_FORMATS = ["webp", "jpeg", "png", "avif"];
 const DEFAULT_SIZE = 800;
 
+// N-1: was a bare axios.get(url) — any URL incl. 169.254.169.254 /
+// localhost, redirects followed blindly. Now fetchValidatedUrl: http(s)
+// only, hostname resolved + private/loopback/link-local/reserved blocked,
+// every redirect hop re-validated, 12 s timeout, 10 MB cap.
 async function fetchRemote(url) {
-  const res = await axios.get(url, {
-    responseType: "arraybuffer",
+  const { data } = await fetchValidatedUrl(url, {
     timeout: 12000,
-    maxContentLength: 10 * 1024 * 1024,
+    maxBytes: 10 * 1024 * 1024,
     headers: {
       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36",
       Referer: new URL(url).origin + "/"
-    },
-    validateStatus: (s) => s === 200
+    }
   });
-  return Buffer.from(res.data);
+  return data;
 }
 
 async function process(url, opts = {}) {

@@ -2,7 +2,6 @@
 
 const { Router } = require("express");
 const imageProxy = require("../services/imageProxy");
-const { err } = require("../lib/errors");
 
 const router = Router();
 
@@ -26,7 +25,9 @@ router.get("/", async (req, res, next) => {
     res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=604800, immutable");
     res.send(buffer);
   } catch (e) {
-    next(err.upstream("Image fetch failed"));
+    // SSRF-guard errors carry their own status (400 blocked / 413 too
+    // large / 502 upstream); pass them through instead of masking as 502.
+    next(e);
   }
 });
 

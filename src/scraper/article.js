@@ -6,12 +6,10 @@
 // sources in feeds.js + YouTube/Vimeo, so this endpoint cannot be used
 // as an open proxy to arbitrary sites.
 const cheerio = require("cheerio");
-const axiosRaw = require("axios");
 const cache = require("../lib/cache");
 const { FEEDS } = require("./feeds");
 const { extractVideosFromHtml } = require("./videos");
-
-const client = axiosRaw.create({ timeout: 15000, maxRedirects: 5 });
+const { fetchValidatedUrl } = require("../services/fetchValidatedUrl");
 
 const ALLOWED_HOSTS = new Set([
   ...Object.values(FEEDS).map((s) => { try { return new URL(s.base).hostname; } catch { return null; } }).filter(Boolean),
@@ -70,10 +68,18 @@ async function fetchArticle(url, { bypass = false } = {}) {
     const cached = await cache.get(key);
     if (cached) return cached;
   }
-  const res = await client.get(url, {
+  const res = await fetchValidatedUrl(url, {
+    timeout: 15000,
+    maxBytes: 5 * 1024 * 1024,
     headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36", Accept: "text/html,application/xhtml+xml,*/*" }
   });
-  const out = extractArticle(res.data, url);
+  // N-4: the host allowlist above only checked the INITIAL url, but the
+  // old client followed redirects blindly — an allowlisted news host could
+  // redirect onto a private/internal URL. fetchValidatedUrl already blocks
+  // private IPs on every hop; re-check the allowlist against the FINAL url
+  // too, so a redirect off the allowlist is rejected as well.
+  if (!hostAllowed(res.finalUrl)) throw new Error("Host not allowed — only configured news sources and YouTube/Vimeo can be fetched");
+  const out = extractArticle(res.data.toString("utf8"), res.finalUrl);
   await cache.set(key, out);
   return out;
 }

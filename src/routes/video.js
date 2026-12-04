@@ -11,12 +11,16 @@
 //    pretending to work. m3u8/HLS sources are reported, not remuxed here.
 const { Router } = require("express");
 const { spawn } = require("child_process");
-const axiosRaw = require("axios");
 const { err } = require("../lib/errors");
 const videos = require("../scraper/videos");
+const { fetchValidatedStream } = require("../services/fetchValidatedUrl");
 
 const router = Router();
-const client = axiosRaw.create({ timeout: 30000, maxRedirects: 5 });
+
+// Direct media downloads: streaming cap so one huge file cannot tie up
+// the server indefinitely (previously unbounded). 500 MB is generous for
+// a news clip; larger files are rejected with 413.
+const VIDEO_DOWNLOAD_MAX_BYTES = 500 * 1024 * 1024;
 
 function clamp(v, min, max, fb) {
   const n = parseInt(v, 10);
@@ -45,7 +49,7 @@ router.get("/video/extract", async (req, res, next) => {
     if (!url) return next(err.validation("Missing url parameter"));
     const out = await videos.extractFromUrl(url);
     res.json({ status: true, ...out, count: out.videos.length });
-  } catch (e) { next(err.upstream(e.message)); }
+  } catch (e) { next(e); }
 });
 
 router.get("/video/download", async (req, res, next) => {
@@ -53,22 +57,30 @@ router.get("/video/download", async (req, res, next) => {
     const { url, format = "mp4" } = req.query;
     if (!url || !/^https?:\/\//i.test(url)) return next(err.validation("Missing or invalid url parameter"));
 
-    const isYT = videos.YT_RE.test(url) || /youtube\.com|youtu\.be/i.test(url);
-    const isVimeo = videos.VIMEO_RE.test(url) || /vimeo\.com/i.test(url);
+    // N-2: YT/Vimeo detection must be the anchored ID regexes only. The
+    // old fallback (/youtube\.com|youtu\.be/i) also matched
+    // "youtube.com.evil.com", which would have handed an attacker URL to
+    // yt-dlp (generic extractor fetches it server-side).
+    const isYT = videos.YT_RE.test(url);
+    const isVimeo = videos.VIMEO_RE.test(url);
     const isDirect = /\.(mp4|webm|mov)(\?|#|$)/i.test(url);
 
     if (isDirect && !isYT && !isVimeo) {
       // Direct file: stream it through, preserving Range for seeking.
+      // N-2: was client.get(url, stream) with no validation — open
+      // bandwidth proxy to any URL incl. private IPs. fetchValidatedStream
+      // blocks private/loopback/link-local/reserved IPs (DNS-rebind safe),
+      // re-validates every redirect hop, and caps the stream at 500 MB.
       const headers = { "User-Agent": "Mozilla/5.0" };
       if (req.headers.range) headers.Range = req.headers.range;
-      const upstream = await client.get(url, { responseType: "stream", headers });
+      const upstream = await fetchValidatedStream(url, { timeout: 30000, maxBytes: VIDEO_DOWNLOAD_MAX_BYTES, headers });
       const name = decodeURIComponent(url.split("/").pop().split("?")[0] || "video.mp4");
       res.status(upstream.status);
       if (upstream.headers["content-type"]) res.setHeader("Content-Type", upstream.headers["content-type"]);
       if (upstream.headers["content-length"]) res.setHeader("Content-Length", upstream.headers["content-length"]);
       if (upstream.headers["content-range"]) res.setHeader("Content-Range", upstream.headers["content-range"]);
       res.setHeader("Content-Disposition", `attachment; filename="${name.replace(/"/g, "")}"`);
-      upstream.data.pipe(res);
+      upstream.stream.pipe(res);
       return;
     }
 
@@ -112,13 +124,15 @@ router.get("/video/download", async (req, res, next) => {
       try {
         const headers = { "User-Agent": "Mozilla/5.0" };
         if (req.headers.range) headers.Range = req.headers.range;
-        const upstream = await client.get(direct.url, { responseType: "stream", headers });
+        // yt-dlp resolved this URL, but validate it anyway — same SSRF
+        // guard + 500 MB stream cap as the direct branch.
+        const upstream = await fetchValidatedStream(direct.url, { timeout: 30000, maxBytes: VIDEO_DOWNLOAD_MAX_BYTES, headers });
         res.status(upstream.status);
         res.setHeader("Content-Type", audioOnly ? "audio/mp4" : "video/mp4");
         if (upstream.headers["content-length"]) res.setHeader("Content-Length", upstream.headers["content-length"]);
         if (upstream.headers["content-range"]) res.setHeader("Content-Range", upstream.headers["content-range"]);
         res.setHeader("Content-Disposition", `attachment; filename="${base}.${ext}"`);
-        upstream.data.pipe(res);
+        upstream.stream.pipe(res);
       } catch (e) {
         return next(err.upstream("Direct media stream failed: " + e.message));
       }
@@ -126,7 +140,12 @@ router.get("/video/download", async (req, res, next) => {
     }
 
     return next(err.validation("No downloadable video found at this URL — use /api/video/extract first to see what the page carries (direct .mp4/.webm, YouTube or Vimeo)."));
-  } catch (e) { next(err.upstream(e.message)); }
+  } catch (e) {
+    // SSRF-guard errors carry their own status (400 blocked / 413 too
+    // large) — pass them through instead of masking as 502.
+    if (e && typeof e.statusCode === "number" && e.statusCode < 500) return next(err.badRequest(e.message));
+    next(err.upstream(e.message));
+  }
 });
 
 module.exports = router;

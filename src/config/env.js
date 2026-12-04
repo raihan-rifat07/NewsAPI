@@ -22,6 +22,7 @@ module.exports = {
   baseUrl: str("API_BASE_URL", ""),
   allowedOrigins: str("ALLOWED_ORIGINS", "*").split(",").map((s) => s.trim()).filter(Boolean),
   redisUrl: str("REDIS_URL", ""),
+  webhookAdminKey: str("WEBHOOK_ADMIN_KEY", ""),
   cacheTtlMs: num("CACHE_TTL_MS", 300000),
   rateLimit: num("RATE_LIMIT", 120),
   ddosMaxRps: num("DDOS_MAX_RPS", 300),
