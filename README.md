@@ -1,56 +1,67 @@
-<div align="center">
+<!-- ==================== HEADER ==================== -->
+
+<p align="center">
+  <img src="public/logo.png" alt="NewsAPI Logo" width="110">
+</p>
+
+<h1 align="center">NewsAPI</h1>
+
+<p align="center">
+  <strong>Every headline, one feed.</strong>
+</p>
+
+<p align="center">
+  A multi-source news aggregation API serving real-time Bangla and English news from 25 publishers — deduplicated, categorized, searchable, and summarized, with no external API key and no paid service.
+</p>
+
+<p align="center">
+  <a href="https://github.com/raihan-rifat07/NewsAPI">
+    <img src="https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github" alt="GitHub">
+  </a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/github/stars/raihan-rifat07/NewsAPI?style=for-the-badge&logo=github&label=Stars" alt="Stars">
+  <img src="https://img.shields.io/github/forks/raihan-rifat07/NewsAPI?style=for-the-badge&logo=github&label=Forks" alt="Forks">
+  <img src="https://img.shields.io/github/issues/raihan-rifat07/NewsAPI?style=for-the-badge&label=Issues" alt="Issues">
+  <img src="https://img.shields.io/github/last-commit/raihan-rifat07/NewsAPI?style=for-the-badge&label=Last Commit" alt="Last Commit">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/version-4.0.1-0a0a0a?style=flat-square" alt="Version">
+  <img src="https://img.shields.io/badge/node-%3E%3D20-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node">
+  <img src="https://img.shields.io/badge/express-4.x-0a0a0a?style=flat-square&logo=express&logoColor=white" alt="Express">
+  <img src="https://img.shields.io/badge/socket.io-4.x-0a0a0a?style=flat-square&logo=socket.io&logoColor=white" alt="Socket.IO">
+  <img src="https://img.shields.io/badge/docker-ready-2496ed?style=flat-square&logo=docker&logoColor=white" alt="Docker">
+  <img src="https://img.shields.io/badge/tests-24_passing-22c55e?style=flat-square" alt="Tests">
+  <img src="https://img.shields.io/badge/license-MIT-0a0a0a?style=flat-square" alt="License">
+</p>
+
+<p align="center">
+  <a href="#overview">Overview</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#api-reference">API Reference</a> ·
+  <a href="#installation">Installation</a> ·
+  <a href="#deployment">Deployment</a>
+</p>
+
+---
+
+## Screenshots
+
+No live deployment is verified yet (see [Limits and honest notes](#limits-and-honest-notes)), so there is no live screenshot here. The images below are the project's own brand assets from this repo.
+
+![NewsAPI social preview](public/preview.png)
 
 ![NewsAPI banner](docs/banner.png)
 
-# NewsAPI
-
-**Every headline, one feed.**
-
-A multi-source news aggregation API serving real-time Bangla and English news from 25 publishers — deduplicated, categorized, searchable, and summarized, with no external API key and no paid service.
-
-<br />
-
-[![Version](https://img.shields.io/badge/version-4.0.0-0a0a0a?style=flat-square)](https://github.com/raihan-rifat07/NewsAPI/releases/tag/v4.0.0)
-[![Node](https://img.shields.io/badge/node-%3E%3D20-3c873a?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org)
-[![Express](https://img.shields.io/badge/express-4.x-0a0a0a?style=flat-square&logo=express&logoColor=white)](https://expressjs.com)
-[![Socket.IO](https://img.shields.io/badge/socket.io-4.x-0a0a0a?style=flat-square&logo=socket.io&logoColor=white)](https://socket.io)
-[![Docker](https://img.shields.io/badge/docker-ready-2496ed?style=flat-square&logo=docker&logoColor=white)](./Dockerfile)
-[![Tests](https://img.shields.io/badge/tests-16_passing-22c55e?style=flat-square)](./tests/api.test.js)
-[![License](https://img.shields.io/badge/license-MIT-0a0a0a?style=flat-square)](./package.json)
-
-[API reference](#api-reference) · [Self-host](#quick-start) · [Sources](#sources) · [Report a bug](https://github.com/raihan-rifat07/NewsAPI/issues)
-
-</div>
-
-> **Live demo:** none linked. The deployment URLs named in earlier docs (`raihan07-newsapi.vercel.app`, `newsapi.onrender.com`) both returned 404 on 2026-12-01, including `/` and `/api`, so no live demo is claimed here. Deploy it yourself with [Quick start](#quick-start) and the button can come back once a URL answers 200.
-
----
-
-## Table of contents
-
-| Section | What it covers |
-|:---|:---|
-| [Overview](#overview) | What NewsAPI is and the principles behind it |
-| [Features](#features) | Data, intelligence, realtime, and operations layers |
-| [Quick start](#quick-start) | Run it locally or in Docker |
-| [API reference](#api-reference) | All 45 endpoints, parameters, examples, errors |
-| [Sources](#sources) | The 25 publishers, by language and region |
-| [Architecture](#architecture) | Request lifecycle and data pipeline |
-| [Configuration](#configuration) | Every environment variable |
-| [Deployment](#deployment) | Vercel, Render, Docker |
-| [Project structure](#project-structure) | File layout |
-| [Technical internals](#technical-internals) | How the pieces work under the hood |
-| [Limits and honest notes](#limits-and-honest-notes) | What breaks, what is partial, what to watch |
-| [Changelog](#changelog) | Version history |
-| [Roadmap](#roadmap) | What is shipped, what is next |
-| [Contributing](#contributing) | How to help |
-| [License](#license) | MIT |
-
----
+The reader UI (`public/index.html`) and the API documentation page (`public/docs.html`) ship with the project — run it locally and open `http://localhost:3000` to see them.
 
 ## Overview
 
-NewsAPI normalizes 25 heterogeneous RSS feeds into one consistent JSON schema. It handles deduplication, categorization, translation, summarization, entity extraction, bias scoring, and full-text search out of the box — with zero external API keys and zero paid services. Redis is optional; every feature works in memory.
+**NewsAPI** normalizes 25 heterogeneous RSS feeds into one consistent JSON schema. It handles deduplication, categorization, translation, summarization, entity extraction, bias scoring, and full-text search out of the box — with zero external API keys and zero paid services. Redis is optional; every feature works in memory.
 
 | Principle | Meaning |
 |:---|:---|
@@ -58,7 +69,18 @@ NewsAPI normalizes 25 heterogeneous RSS feeds into one consistent JSON schema. I
 | Graceful degradation | Redis is optional. Every feature works in-memory. |
 | Production-first | Tracing, structured logs, metrics, health probes included. |
 
----
+### Project Highlights
+
+| Component | Technology |
+|---|---|
+| Backend | Node.js + Express |
+| Realtime | Socket.IO + Server-Sent Events |
+| Cache | Redis (optional) + in-memory LRU |
+| Search | Inverted index + 256-dim hash embeddings |
+| NLP | compromise + TextRank |
+| Images | Sharp (WebP/AVIF) |
+| Testing | Jest + Supertest |
+| Deployment | Vercel, Render, Docker |
 
 ## Features
 
@@ -114,18 +136,40 @@ NewsAPI normalizes 25 heterogeneous RSS feeds into one consistent JSON schema. I
 
 ---
 
-## Quick start
+## Installation
 
-<details>
-<summary><b>Local install</b></summary>
+### Requirements
 
-<br />
+- Node.js 20+
+- npm
+- Git
+- Docker (optional, for containerized runs)
+- Redis (optional — every feature works in-memory without it)
+
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/raihan-rifat07/NewsAPI.git
 cd NewsAPI
+```
+
+### 2. Install Dependencies
+
+```bash
 npm install
+```
+
+### 3. Configure Environment
+
+```bash
 cp .env.example .env
+```
+
+See [Configuration](#configuration) for every variable.
+
+### 4. Start the Server
+
+```bash
 npm start
 ```
 
@@ -133,15 +177,10 @@ Server runs at `http://localhost:3000`.
 
 ```bash
 npm run dev    # nodemon with hot reload
-npm test       # jest + supertest, 16 tests
+npm test       # jest + supertest, 24 tests
 ```
 
-</details>
-
-<details>
-<summary><b>Docker</b></summary>
-
-<br />
+### Docker
 
 ```bash
 docker build -t newsapi .
@@ -150,11 +189,9 @@ docker run -p 3000:3000 --env-file .env newsapi
 
 The image is `node:20-alpine` with `ffmpeg` and `yt-dlp` installed, which is what enables real YouTube/Vimeo downloads on `GET /api/video/download`. A `docker-compose.yml` at the repo root runs the API + Redis: `docker compose up`.
 
-</details>
-
 ---
 
-## API reference
+## API Reference
 
 Base URL is your own deployment, for example `http://localhost:3000/api`. No auth is required. Default version is v1. Rate limit is 120 requests per minute per IP. Cache TTL is 5 minutes.
 
@@ -492,7 +529,7 @@ Copy `.env.example` to `.env`.
 
 ---
 
-## Project structure
+## Project Structure
 
 ```text
 NewsAPI/
@@ -505,31 +542,36 @@ NewsAPI/
 │   │                          contentNegotiation, etag, cacheControl
 │   ├── services/              search, rag, entity, bias, timeline, related,
 │   │                          personalize, queue, sse, webhook, imageProxy,
-│   │                          metrics, embeddings, vectorStore, textRank
-│   ├── routes/                news (+ v1/v2), search, trending, translate,
-│   │                          ask, stream, webhooks, images, stats, mobile,
-│   │                          bundle, country, digest, video, article,
-│   │                          weather, breaking, health, index
+│   │                          metrics, embeddings, vectorStore, textRank,
+│   │                          fetchValidatedUrl
+│   ├── routes/                news (+ news-v1 / news-v2), search, trending,
+│   │                          translate, ask, stream, webhooks, images,
+│   │                          stats, mobile, bundle, country, digest,
+│   │                          video, article, weather, breaking, health,
+│   │                          versioned, index
 │   └── scraper/               feeds, scraper, dedupe, summarize, categorize,
 │                              trending, translate, formats, article, videos
 ├── public/
 │   ├── index.html             Reader UI
 │   ├── docs.html              API documentation page
 │   ├── logo.png               Brand mark
-│   └── preview.png            Social preview (1200x630)
+│   ├── preview.png            Social preview (1200x630)
+│   └── vendor/                sileo-toast, gooey-search-tabs (MIT)
 ├── docs/
 │   └── banner.png             README hero banner
 ├── api/index.js               Vercel serverless entry
 ├── Dockerfile                 node:20-alpine + ffmpeg + yt-dlp
+├── docker-compose.yml         API + Redis
 ├── render.yaml                Render Blueprint
 ├── vercel.json                Vercel routing
 ├── .env.example
-└── tests/api.test.js          16 tests (jest + supertest)
+├── LICENSE                    MIT
+└── tests/api.test.js          24 tests (jest + supertest)
 ```
 
 ---
 
-## Technical internals
+## Technical Internals
 
 | Area | How it works |
 |:---|:---|
@@ -549,7 +591,7 @@ NewsAPI/
 
 ---
 
-## Limits and honest notes
+## Limits and Honest Notes
 
 | Limit | Detail |
 |:---|:---|
@@ -559,7 +601,6 @@ NewsAPI/
 | Open-Meteo rate limits | The weather endpoint returns 502 with a clear message if Open-Meteo rate-limits the shared egress IP |
 | Video channels | Only the BBC News and Al Jazeera English YouTube channel IDs verified live are listed |
 | No auth | The API is open by design; put it behind your own auth or allowlist if you expose it publicly |
-| No LICENSE file | `package.json` declares MIT, but no `LICENSE` file is in the repo yet |
 | Docker Compose | `docker-compose.yml` at the repo root runs the API + Redis: `docker compose up` |
 
 ### Responsible use
@@ -569,6 +610,12 @@ News content belongs to its publishers. This API re-serves public RSS feeds with
 ---
 
 ## Changelog
+
+### 4.0.1 — 2026-12-04
+
+- SSRF guard on image/video/article fetch (`src/services/fetchValidatedUrl.js`), admin-key auth on webhooks.
+- `docker-compose.yml` moved out of `.github/workflows` to the repo root (it was failing CI with no jobs).
+- Formatting normalized across all files (trailing whitespace, line endings).
 
 ### 4.0.0 — 2026-11-30
 
@@ -618,12 +665,16 @@ Earlier history is in the git log.
 
 ## License
 
-MIT, as declared in `package.json`. No `LICENSE` file is in the repo yet.
+MIT — see [LICENSE](./LICENSE).
 
 ---
 
-<div align="center">
-
-<sub>Built with Node.js, Express, and an obsession with clean data.</sub>
-
-</div>
+<p align="center">
+  <strong>NewsAPI</strong>
+  <br>
+  A multi-source Bangla and English news aggregation API.
+  <br><br>
+  <a href="https://github.com/raihan-rifat07/NewsAPI">GitHub Repository</a>
+  <br>
+  <sub>Built with Node.js · Express · Socket.IO</sub>
+</p>
