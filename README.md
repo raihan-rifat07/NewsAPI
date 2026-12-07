@@ -664,8 +664,8 @@ Earlier history is in the git log.
 ---
 
 ## License
-
-MIT — see [LICENSE](./LICENSE).
+Copyright (C) 2026 Raihan A. (raihan-rifat07).
+Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0). See LICENSE for the full text.
 
 ---
 
