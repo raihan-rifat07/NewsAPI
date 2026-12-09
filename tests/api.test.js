@@ -88,6 +88,27 @@ describe("NewsAPI v2", () => {
     expect(res.status).toBe(400);
   });
 
+  // mode=play streams inline for the in-site <video> player (Range
+  // seeking works); default mode stays a file download. Real upstream
+  // mp4, small Range slice so the test stays fast.
+  test("GET /api/video/download?mode=play streams inline with Range", async () => {
+    const res = await request(app).get("/api/video/download")
+      .query({ url: "https://www.w3schools.com/html/mov_bbb.mp4", mode: "play" })
+      .set("Range", "bytes=0-4095");
+    expect(res.status).toBe(206);
+    expect(res.headers["content-disposition"]).toMatch(/^inline;/);
+    expect(res.headers["content-range"]).toMatch(/^bytes 0-4095\//);
+    expect(res.headers["content-type"]).toMatch(/video\/mp4/);
+  }, 90000);
+
+  test("GET /api/video/download default mode stays attachment", async () => {
+    const res = await request(app).get("/api/video/download")
+      .query({ url: "https://www.w3schools.com/html/mov_bbb.mp4" })
+      .set("Range", "bytes=0-4095");
+    expect(res.status).toBe(206);
+    expect(res.headers["content-disposition"]).toMatch(/^attachment;/);
+  }, 90000);
+
   test("GET /api/stats", async () => {
     const res = await request(app).get("/api/stats");
     expect(res.status).toBe(200);
@@ -101,12 +122,12 @@ describe("NewsAPI v2", () => {
 });
 
 describe("NewsAPI v4 additions", () => {
-  test("GET /api/news/sources lists 25 sources", async () => {
+  test("GET /api/news/sources lists 26 sources", async () => {
     const res = await request(app).get("/api/news/sources");
     expect(res.status).toBe(200);
-    expect(res.body.total).toBeGreaterThanOrEqual(25);
+    expect(res.body.total).toBeGreaterThanOrEqual(26);
     const ids = res.body.sources.map((s) => s.id);
-    for (const id of ["aljazeera", "bbcnews", "guardian", "cnn", "espncricinfo", "dwnews"]) expect(ids).toContain(id);
+    for (const id of ["aljazeera", "bbcnews", "guardian", "cnn", "espncricinfo", "dwnews", "dainikazadi"]) expect(ids).toContain(id);
     expect(ids).not.toContain("voabangla");
   });
   test("GET /api/videos returns video news", async () => {

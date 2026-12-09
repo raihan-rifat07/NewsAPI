@@ -9,6 +9,9 @@
 //    Vimeo links go through yt-dlp when it is installed (Dockerfile
 //    installs it); without yt-dlp the endpoint returns 501 instead of
 //    pretending to work. m3u8/HLS sources are reported, not remuxed here.
+//    mode=play serves the same stream with Content-Disposition: inline
+//    (and Accept-Ranges) so the in-site <video> player can play it
+//    directly; default mode is attachment (file download, no redirect).
 const { Router } = require("express");
 const { spawn } = require("child_process");
 const { err } = require("../lib/errors");
@@ -54,8 +57,14 @@ router.get("/video/extract", async (req, res, next) => {
 
 router.get("/video/download", async (req, res, next) => {
   try {
-    const { url, format = "mp4" } = req.query;
+    const { url, format = "mp4", mode = "download" } = req.query;
     if (!url || !/^https?:\/\//i.test(url)) return next(err.validation("Missing or invalid url parameter"));
+    // mode=play: inline stream for the in-site <video> player.
+    // Anything else: attachment (real file download, no redirect).
+    const inline = mode === "play";
+    const disposition = (name) => inline
+      ? `inline; filename="${name.replace(/"/g, "")}"`
+      : `attachment; filename="${name.replace(/"/g, "")}"`;
 
     // N-2: YT/Vimeo detection must be the anchored ID regexes only. The
     // old fallback (/youtube\.com|youtu\.be/i) also matched
@@ -79,7 +88,8 @@ router.get("/video/download", async (req, res, next) => {
       if (upstream.headers["content-type"]) res.setHeader("Content-Type", upstream.headers["content-type"]);
       if (upstream.headers["content-length"]) res.setHeader("Content-Length", upstream.headers["content-length"]);
       if (upstream.headers["content-range"]) res.setHeader("Content-Range", upstream.headers["content-range"]);
-      res.setHeader("Content-Disposition", `attachment; filename="${name.replace(/"/g, "")}"`);
+      res.setHeader("Accept-Ranges", upstream.headers["accept-ranges"] || "bytes");
+      res.setHeader("Content-Disposition", disposition(name));
       upstream.stream.pipe(res);
       return;
     }
@@ -131,7 +141,8 @@ router.get("/video/download", async (req, res, next) => {
         res.setHeader("Content-Type", audioOnly ? "audio/mp4" : "video/mp4");
         if (upstream.headers["content-length"]) res.setHeader("Content-Length", upstream.headers["content-length"]);
         if (upstream.headers["content-range"]) res.setHeader("Content-Range", upstream.headers["content-range"]);
-        res.setHeader("Content-Disposition", `attachment; filename="${base}.${ext}"`);
+        res.setHeader("Accept-Ranges", upstream.headers["accept-ranges"] || "bytes");
+        res.setHeader("Content-Disposition", disposition(`${base}.${ext}`));
         upstream.stream.pipe(res);
       } catch (e) {
         return next(err.upstream("Direct media stream failed: " + e.message));

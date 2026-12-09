@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  A multi-source news aggregation API serving real-time Bangla and English news from 25 publishers — deduplicated, categorized, searchable, and summarized, with no external API key and no paid service.
+  A multi-source news aggregation API serving real-time Bangla and English news from 26 publishers — deduplicated, categorized, searchable, and summarized, with no external API key and no paid service.
 </p>
 
 <p align="center">
@@ -33,7 +33,7 @@
   <img src="https://img.shields.io/badge/express-4.x-0a0a0a?style=flat-square&logo=express&logoColor=white" alt="Express">
   <img src="https://img.shields.io/badge/socket.io-4.x-0a0a0a?style=flat-square&logo=socket.io&logoColor=white" alt="Socket.IO">
   <img src="https://img.shields.io/badge/docker-ready-2496ed?style=flat-square&logo=docker&logoColor=white" alt="Docker">
-  <img src="https://img.shields.io/badge/tests-24_passing-22c55e?style=flat-square" alt="Tests">
+  <img src="https://img.shields.io/badge/tests-26_passing-22c55e?style=flat-square" alt="Tests">
   <img src="https://img.shields.io/badge/license-MIT-0a0a0a?style=flat-square" alt="License">
 </p>
 
@@ -61,7 +61,7 @@ The reader UI (`public/index.html`) and the API documentation page (`public/docs
 
 ## Overview
 
-**NewsAPI** normalizes 25 heterogeneous RSS feeds into one consistent JSON schema. It handles deduplication, categorization, translation, summarization, entity extraction, bias scoring, and full-text search out of the box — with zero external API keys and zero paid services. Redis is optional; every feature works in memory.
+**NewsAPI** normalizes 26 heterogeneous RSS feeds into one consistent JSON schema. It handles deduplication, categorization, translation, summarization, entity extraction, bias scoring, and full-text search out of the box — with zero external API keys and zero paid services. Redis is optional; every feature works in memory.
 
 | Principle | Meaning |
 |:---|:---|
@@ -88,7 +88,7 @@ The reader UI (`public/index.html`) and the API documentation page (`public/docs
 
 | Feature | Detail |
 |:---|:---|
-| 25 publishers | Prothom Alo, The Daily Star, BBC Bengali, Al Jazeera, BBC News, The Guardian, CNN, NDTV, Times of India, The Hindu, DW News, ESPNcricinfo, TechCrunch — see [Sources](#sources) |
+| 26 publishers | Prothom Alo, The Daily Star, BBC Bengali, Al Jazeera, BBC News, The Guardian, CNN, NDTV, Times of India, The Hindu, DW News, ESPNcricinfo, TechCrunch — see [Sources](#sources) |
 | Bilingual | Bangla and English, first class |
 | Smart deduplication | Jaccard similarity clustering merges the same story across publishers |
 | Auto categorization | Keyword-weighted classification into 7 categories |
@@ -177,7 +177,7 @@ Server runs at `http://localhost:3000`.
 
 ```bash
 npm run dev    # nodemon with hot reload
-npm test       # jest + supertest, 24 tests
+npm test       # jest + supertest, 26 tests
 ```
 
 ### Docker
@@ -412,7 +412,7 @@ curl "http://localhost:3000/api/breaking?minutes=60"
 
 ## Sources
 
-25 publishers, defined in `src/scraper/feeds.js`.
+26 publishers, defined in `src/scraper/feeds.js`.
 
 | Publisher | Language | Region |
 |:---|:---|:---|
@@ -427,6 +427,7 @@ curl "http://localhost:3000/api/breaking?minutes=60"
 | BD News 24 | English | Bangladesh |
 | Dhaka Tribune | English | Bangladesh |
 | New Age | English | Bangladesh |
+| Dainik Azadi — দৈনিক আজাদী | Bangla | Bangladesh |
 | The Business Standard | English | Bangladesh |
 | BBC Bengali — বিবিসি বাংলা | Bangla | International |
 | Anandabazar — আনন্দবাজার | Bangla | International |
@@ -442,7 +443,7 @@ curl "http://localhost:3000/api/breaking?minutes=60"
 | CNN | English | International |
 | DW News | English | International |
 
-Seven sources are Cloudflare-blocked (403) from datacenter IPs — Jugantor, Kaler Kantho, Samakal, Bangladesh Pratidin, Dhaka Post, Anandabazar, TechCrunch — and the app keeps them and degrades gracefully: the other sources still serve. They work from a normal browser or Render.
+Eight sources are blocked or fail from datacenter IPs — Cloudflare 403: Jugantor, Kaler Kantho, Bangladesh Pratidin, Dhaka Post, New Age; access denied: Anandabazar; connection reset: Ittefaq, Samakal — and the app keeps them and degrades gracefully: the other sources still serve. They work from a normal browser or Render.
 
 ---
 
@@ -467,7 +468,7 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-    CRON[Cron - every 5 min] --> FETCH[Parallel fetch<br/>25 sources]
+    CRON[Cron - every 5 min] --> FETCH[Parallel fetch<br/>26 sources]
     FETCH --> PARSE[Parse RSS / Atom<br/>Clean HTML<br/>Extract images]
     PARSE --> DEDUPE[Dedupe by title<br/>Jaccard clustering]
     DEDUPE --> ENRICH[Enrichment layer]
@@ -566,7 +567,7 @@ NewsAPI/
 ├── vercel.json                Vercel routing
 ├── .env.example
 ├── LICENSE                    MIT
-└── tests/api.test.js          24 tests (jest + supertest)
+└── tests/api.test.js          26 tests (jest + supertest)
 ```
 
 ---
@@ -596,7 +597,7 @@ NewsAPI/
 | Limit | Detail |
 |:---|:---|
 | No verified live deployment | Both deployment URLs named in earlier docs returned 404 on 2026-12-01; verify your own deploy before sharing a demo link |
-| Cloudflare-blocked sources | 7 of 25 sources return 403 from datacenter IPs; they degrade gracefully but may be missing from feeds served from those IPs |
+| Cloudflare-blocked sources | 8 of 26 sources return 403 or fail from datacenter IPs; they degrade gracefully but may be missing from feeds served from those IPs |
 | YouTube + yt-dlp | From some shared egress IPs YouTube answers yt-dlp with "Sign in to confirm you're not a bot"; on Render it resolves normally |
 | Open-Meteo rate limits | The weather endpoint returns 502 with a clear message if Open-Meteo rate-limits the shared egress IP |
 | Video channels | Only the BBC News and Al Jazeera English YouTube channel IDs verified live are listed |
@@ -634,7 +635,7 @@ Earlier history is in the git log.
 
 | Status | Feature |
 |:---|:---|
-| Shipped | Multi-source aggregation with 25 publishers |
+| Shipped | Multi-source aggregation with 26 publishers |
 | Shipped | Redis + LRU hybrid cache |
 | Shipped | Full-text search with autocomplete |
 | Shipped | Ask AI — retrieval-augmented question answering |

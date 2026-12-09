@@ -85,6 +85,12 @@ const FEEDS = {
     base: "https://www.newagebd.net",
     rss: { top: "https://www.newagebd.net/rss.xml" }
   },
+  dainikazadi: {
+    id: "dainikazadi", name: "Dainik Azadi", nameLocal: "দৈনিক আজাদী",
+    lang: "bn", flag: "BD", color: "#737373",
+    base: "https://dainikazadi.net",
+    rss: { top: "https://dainikazadi.net/rss" }
+  },
   tbs: {
     id: "tbs", name: "The Business Standard", lang: "en", flag: "BD", color: "#737373",
     base: "https://www.tbsnews.net",
