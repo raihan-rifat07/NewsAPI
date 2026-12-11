@@ -34,7 +34,7 @@ router.get("/startup", (req, res) => {
   res.json({
     status: true,
     startedAt: new Date(bootTime).toISOString(),
-    version: "4.0.0",
+    version: "4.0.1",
     requestId: req.id
   });
 });

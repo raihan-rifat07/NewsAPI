@@ -16,7 +16,7 @@ const COUNTRY_SOURCES = {
 router.get("/:code", async (req, res, next) => {
   try {
     const code = String(req.params.code).toLowerCase();
-    const sources = COUNTRY_SOURCES[code];
+    const sources = Object.hasOwn(COUNTRY_SOURCES, code) ? COUNTRY_SOURCES[code] : null;
 
     if (!sources) {
       return res.status(404).json({

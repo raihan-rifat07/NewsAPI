@@ -7,7 +7,9 @@ class ApiError extends Error {
     this.code = code;
     this.status = status;
     this.details = details;
-    this.expose = status < 500;
+    // 503 messages are operator-facing instructions (e.g. set
+    // WEBHOOK_ADMIN_KEY), safe and necessary to show.
+    this.expose = status < 500 || status === 503;
   }
 }
 
@@ -31,10 +33,28 @@ function isApiError(e) {
 
 function toApiError(e) {
   if (isApiError(e)) return e;
+  // Body-parser errors carry .type (entity.parse.failed / entity.too.large)
+  // plus both .status and .statusCode — handle before the SSRF branch.
+  if (e && typeof e.type === "string" && e.type.startsWith("entity.")) {
+    const status = e.status || 400;
+    return new ApiError(
+      status === 413 ? "PAYLOAD_TOO_LARGE" : "BAD_REQUEST",
+      status === 413 ? "Request body too large." : "Malformed request body.",
+      status
+    );
+  }
   // SSRF-guard errors (src/services/fetchValidatedUrl.js) already carry
   // an HTTP status + public-safe message — honour them instead of 500.
   if (e && typeof e.statusCode === "number") {
     return new ApiError(e.code || "UPSTREAM_ERROR", e.message, e.statusCode);
+  }
+  // Body-parser errors (malformed JSON 400 / oversize 413) carry .status.
+  if (e && typeof e.status === "number" && e.status >= 400 && e.status < 500) {
+    return new ApiError(
+      e.status === 413 ? "PAYLOAD_TOO_LARGE" : "BAD_REQUEST",
+      e.status === 413 ? "Request body too large." : "Malformed request body.",
+      e.status
+    );
   }
   if (e && e.code === "ECONNABORTED") return err.timeout();
   if (e && e.response && e.response.status === 429) return err.rateLimited();

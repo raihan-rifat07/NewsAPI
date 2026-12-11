@@ -44,7 +44,8 @@ function errorHandler(e, req, res, next) {
   };
 
   if (apiErr.details && apiErr.expose) payload.error.details = apiErr.details;
-  if (env.node !== "production" && e && e.stack) payload.error.stack = e.stack;
+  // Stack traces stay in the log — NODE_ENV defaults to development, so
+  // gating on it leaked stacks (and file paths) in deployed responses.
 
   res.status(apiErr.status).json(payload);
 }

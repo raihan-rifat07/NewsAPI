@@ -13,6 +13,11 @@ router.get("/", async (req, res, next) => {
   try {
     const { url, full } = req.query;
     if (!url) return next(err.validation("Missing url parameter"));
+    let parsed;
+    try { parsed = new URL(url); } catch { return next(err.badRequest("Invalid url parameter")); }
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return next(err.badRequest("Invalid url parameter"));
+    }
     const out = await article.fetchArticle(url);
     if (full !== "true") {
       // Default: paragraphs + metadata, without the giant joined text blob.

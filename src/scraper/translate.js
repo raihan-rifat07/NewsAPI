@@ -16,10 +16,11 @@ async function translate(text, target = "en", source = "auto") {
   try {
     const { data } = await axios.get("https://translate.googleapis.com/translate_a/single", {
       params: { client: "gtx", sl: source, tl: target, dt: "t", q: text.slice(0, 2000) },
-      timeout: 12000
+      timeout: 12000,
+      signal: AbortSignal.timeout(12000)
     });
     const out = (data[0] || []).map((x) => x[0]).join("");
-    await cache.set(key, out, 24 * 3600 * 1000);
+    if (out) await cache.set(key, out, 24 * 3600 * 1000);
     return out;
   } catch {
     return text;

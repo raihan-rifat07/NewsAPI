@@ -28,7 +28,7 @@ module.exports = async function newsV1(req, res, next) {
     if (q && q.trim()) {
       news = await scraper.search(q.trim(), 500);
     } else if (source) {
-      if (!scraper.FEEDS[source]) {
+      if (!Object.hasOwn(scraper.FEEDS, source)) {
         return next(err.badRequest(`Unknown source: ${source}`));
       }
       news = await scraper.fetchSource(source, category);

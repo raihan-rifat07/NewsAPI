@@ -23,7 +23,7 @@ const server = http.createServer(app);
 // lit up. Now refreshes broadcast here (SSE on /api/stream still works).
 const { Server: SocketServer } = require("socket.io");
 const io = new SocketServer(server, { cors: { origin: "*" } });
-io.on("connection", (socket) => { socket.emit("hello", { version: "4.0.0" }); });
+io.on("connection", (socket) => { socket.emit("hello", { version: "4.0.1" }); });
 
 async function refresh() {
   try {
@@ -64,8 +64,12 @@ async function bootstrap() {
 
   setTimeout(refresh, 3000);
 
+  server.on("error", (e) => {
+    logger.error({ err: e.message }, "server failed to start");
+    process.exit(1);
+  });
   server.listen(env.port, () => {
-    logger.info({ port: env.port, version: "4.0.0" }, "NewsAPI started");
+    logger.info({ port: env.port, version: "4.0.1" }, "NewsAPI started");
   });
 }
 

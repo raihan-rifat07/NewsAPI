@@ -5,7 +5,7 @@ const env = require("../config/env");
 
 module.exports = pino({
   level: env.logLevel,
-  base: { service: env.otelServiceName, version: "4.0.0", env: env.node },
+  base: { service: env.otelServiceName, version: "4.0.1", env: env.node },
   timestamp: pino.stdTimeFunctions.isoTime,
   redact: {
     paths: [

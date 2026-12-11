@@ -57,7 +57,7 @@ function parseYTFeed(xml, channel) {
 }
 
 async function fetchChannel(channelId, { bypass = false } = {}) {
-  const channel = VIDEO_CHANNELS[channelId];
+  const channel = Object.hasOwn(VIDEO_CHANNELS, channelId) ? VIDEO_CHANNELS[channelId] : null;
   if (!channel) throw new Error(`Unknown video channel: ${channelId}`);
   const key = `videos:${channelId}`;
   if (!bypass) {

@@ -8,7 +8,8 @@ const STOP = new Set([
   "says","has","have","had","but","not","after","over","into","their","they",
   "will","would","can","could","about","more","than","also","other","new","how",
   "why","what","when","where","who","which","all","one","two","three","you",
-  "your","our","we","us","him","her","she","he"
+  "your","our","we","us","him","her","she","he","out","see","app","get","set","day",
+  "week","year","first","last","back","now","just","like","make","made","take","know"
 ]);
 
 function trending(articles, topN = 20) {

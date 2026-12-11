@@ -14,6 +14,12 @@ router.get("/cities", (req, res) => {
 
 router.get("/", async (req, res, next) => {
   try {
+    if (req.query.lat != null || req.query.lon != null) {
+      const lat = Number(req.query.lat), lon = Number(req.query.lon);
+      if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+        return next(err.badRequest("'lat' must be -90..90 and 'lon' -180..180."));
+      }
+    }
     const out = await weather.getWeather({ city: req.query.city, lat: req.query.lat, lon: req.query.lon, name: req.query.name });
     if (!out) return next(err.badRequest(`Unknown place: ${req.query.city || "?"}`));
     res.json({ status: true, ...out });

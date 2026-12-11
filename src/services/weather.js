@@ -49,7 +49,7 @@ async function getWeather({ city, lat, lon, name }) {
     place = { name: name || `${lat},${lon}`, country: null, lat: Number(lat), lon: Number(lon) };
   } else if (city) {
     const key = String(city).toLowerCase().replace(/[^a-z]/g, "");
-    if (CITIES[key]) place = CITIES[key];
+    if (Object.hasOwn(CITIES, key)) place = CITIES[key];
     else place = await geocode(city);
     if (!place) return null;
   } else {

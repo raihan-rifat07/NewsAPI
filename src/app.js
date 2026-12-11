@@ -38,10 +38,22 @@ app.use(cors({
 }));
 
 app.use(compression({ level: 6, threshold: 1024 }));
+app.use(requestId());
 app.use(express.json({ limit: "512kb" }));
 app.use(express.urlencoded({ extended: false, limit: "256kb" }));
-
-app.use(requestId());
+// Extended query parsing turns ?q[]=x into an array; handlers calling
+// .trim() on it 500'd. Every query value here is a plain string.
+app.use("/api", (req, res, next) => {
+  for (const v of Object.values(req.query)) {
+    if (typeof v !== "string") {
+      return res.status(400).json({
+        status: false,
+        error: { code: "BAD_REQUEST", message: "Query parameters must be plain string values.", requestId: req.id }
+      });
+    }
+  }
+  next();
+});
 app.use(apiVersion());
 app.use(pinoHttp({
   logger,

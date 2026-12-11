@@ -120,7 +120,7 @@ function parseRSS(xml, sourceId) {
 }
 
 async function fetchSource(sourceId, category = "top", { bypass = false } = {}) {
-  const source = FEEDS[sourceId];
+  const source = Object.hasOwn(FEEDS, sourceId) ? FEEDS[sourceId] : null;
   if (!source) throw new Error(`Unknown source: ${sourceId}`);
   const feedUrl = source.rss[category] || source.rss.top;
   const key = `src:${sourceId}:${category}`;

@@ -49,7 +49,7 @@ module.exports = async function newsV2(req, res, next) {
     if (q && q.trim()) {
       news = await scraper.search(q.trim(), 500);
     } else if (source) {
-      if (!scraper.FEEDS[source]) {
+      if (!Object.hasOwn(scraper.FEEDS, source)) {
         return next(err.badRequest(`Unknown source: ${source}`, { available: Object.keys(scraper.FEEDS) }));
       }
       news = await scraper.fetchSource(source, category);
